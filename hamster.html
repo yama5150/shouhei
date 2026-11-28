@@ -857,7 +857,9 @@ function menuItems(){
   if(game.state==='title'){
     const a = [];
     if(save.cont) a.push({ label:'つづきから(STAGE ' + (save.cont.stage+1) + ')', act:()=>startGame(save.cont) });
-    a.push({ label:'はじめから', act:()=>{ setState('chara'); game.menuSel = save.chara==='manju' ? 1 : 0; } });
+    const openChara = then=>()=>{ setState('chara'); game.charaThen = then; game.menuSel = save.chara==='manju' ? 1 : 0; };
+    a.push({ label:'はじめから', act:openChara('start') });
+    a.push({ label:'キャラ:' + CHARAS[save.chara].name, act:openChara('title') });
     if(save.unlocked > 0) a.push({ label:'ステージせんたく', act:()=>{
       setState('select'); game.menuSel = Math.min(save.unlocked, STAGES.length-1); } });
     a.push({ label:'せってい', act:()=>openSettings('title') });
@@ -871,7 +873,8 @@ function menuItems(){
     return a;
   }
   if(game.state==='chara'){
-    const pick = c=>()=>{ save.chara = c; writeSave(); startGame(null); };
+    // はじめから → そのままスタート / タイトルの「キャラ」 → えらんで タイトルにもどる
+    const pick = c=>()=>{ save.chara = c; writeSave(); if(game.charaThen==='title'){ setState('title'); resetGame(); } else startGame(null); };
     return [ { label:'リゼ丸', act:pick('rize') }, { label:'まんじゅう', act:pick('manju') },
              { label:'もどる', act:()=>setState('title') } ];
   }
@@ -2491,12 +2494,12 @@ function drawMenuButton(x, y, w, h, label, sel){
   ctx.fillText(label, x + w/2, y + h/2 + 1);
   ctx.textBaseline = 'alphabetic';
 }
-function drawMenu(y0, gap=56){
+function drawMenu(y0, gap=56, h=46){
   const items = menuItems();
   if(game.menuSel >= items.length) game.menuSel = 0;
   menuButtons = [];
   items.forEach((it, i)=>{
-    const w = 380, h = 46, x = W/2 - w/2, y = y0 + i*gap;
+    const w = 380, x = W/2 - w/2, y = y0 + i*gap;
     menuButtons.push({ x, y, w, h, act:it.act });
     drawMenuButton(x, y, w, h, it.label, i===game.menuSel);
   });
@@ -2557,7 +2560,8 @@ function drawTitle(){
   drawEnemyAt('bee',    800, 250 + Math.sin(T*0.06)*12, 1.7, T);
   drawEnemyAt('chili',  840, 335, 1.7, T);
   drawEnemyAt('hopper', 760, 340 - Math.abs(Math.sin(T*0.05))*20, 1.7, T+40);
-  drawMenu(206, 52);
+  const n = menuItems().length;
+  if(n >= 5) drawMenu(194, 44, 38); else drawMenu(206, 52);
   bigText('スマホ: ◀▶ いどう / ジャンプ(空中でれんだ=ぷかぷか) / すいこむ・はきだす / のみこむ=能力コピー', 432, 14, '#b3e5fc');
   bigText('PC: ←→ いどう  Space ジャンプ  X すう/はく  ↓ のみこむ  Esc ポーズ', 456, 14, '#b3e5fc');
   bigText('わざ: とうがらし→ファイア / 蜂→スパーク / スライム→アイス', 482, 14, '#aed581');
