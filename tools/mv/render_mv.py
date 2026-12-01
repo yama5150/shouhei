@@ -91,6 +91,32 @@ for name, (a, b) in SEC.items():
     if name in ("chorus1", "chorus2", "final"):
         FLASH += [(s["t0"], .14, .2) for s in shots if a < s["t0"] < b]
 
+# ---- MV専用の絵を、歌詞の行に合わせて差し込む(秒は timing.json の歌詞と同じ) ----
+PINS = SONG.get("pins") or [
+ ("mvStreet.jpg", 29.5, 38.75, "pan", .5, .5),      # 真夜中の街に 紅い月が光る
+ ("mvFace.jpg",   38.75, 48.0, "in", .32, .45),     # 泡沫の夢 触れ合う指先
+ ("mvHand.jpg",   53.5, 59.0, "in", .55, .55),      # データの海で 離さないで
+ ("mvRose.jpg",   70.0, 77.75, "in", .5, .6),       # エルザ サイバーローズの花咲く夜
+ ("mvStage.jpg",  85.5, 93.25, "in", .48, .42),     # エルザ ホログラムの微笑み
+ ("mvStage.jpg",  144.0, 151.75, "out", .48, .42),
+ ("mvFace.jpg",   159.5, 167.25, "in", .32, .45),   # ホログラムの微笑み(2回目)
+ ("mvStage.jpg",  198.0, 205.8, "in", .48, .42),    # ソロの頭
+ ("mvRose.jpg",   225.0, 230.0, "in", .5, .62),     # 銀河に咲く悲しい造花
+ ("mvHand.jpg",   235.0, 245.0, "in", .55, .55),    # その手を 掴んだまま
+ ("mvStreet.jpg", 245.0, 260.0, "pan", .5, .5),     # 再会の儀
+]
+for img, p0, p1, mv, fx, fy in PINS:
+    if not os.path.exists(os.path.join(IMG, img)): continue
+    keep = []
+    for s_ in shots:
+        if s_["t1"] <= p0 or s_["t0"] >= p1: keep.append(s_); continue
+        if s_["t0"] < p0: keep.append(dict(s_, t1=p0))
+        if s_["t1"] > p1: keep.append(dict(s_, t0=p1))
+    shots[:] = keep
+    S(img, p0, p1, mv, fx, fy, amt=.10)
+    XF[p0] = .5
+shots.sort(key=lambda s_: s_["t0"])
+
 texts = []
 def T(lines, t0, t1, y=.80, size=50, font=FONT_JP, glow=True, track=.08, fade=.35):
     texts.append(dict(lines=lines, t0=t0, t1=t1, y=y, size=size, font=font, glow=glow, track=track, fade=fade))

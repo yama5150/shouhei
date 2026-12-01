@@ -35,3 +35,11 @@ python3 .claude/skills/shouhei-release/scripts/extract_asset.py --ref HEAD imgSe
   `[["intro",0],["verse1",5.7],["pre1",21.3],["chorus1",39.0], ...]`
 - **絵の順番(`POOL`)と切り替えの速さ(`BARS_PER`、小節単位)**
 - 歌詞の行(`LYRICS`)
+
+## MV専用の絵(2026-12-01)
+
+本編に無い絵を `render_mv.py` の `PINS` で歌詞の行に合わせて差し込んでいる(秒は `timing.json` と同じ)。
+絵そのものはリポジトリに入れていない(翔平の手元。作業フォルダの `img/` に置く):
+`mvStreet.jpg`(雨の街・横長) / `mvFace.jpg`(顔の寄り・横長) / `mvHand.jpg`(手を伸ばす・縦長) /
+`mvRose.jpg`(大聖堂のステージと薔薇・縦長) / `mvStage.jpg`(ギターを弾いて歌うエルザ・横長)。
+横長の絵は `fx`(左右のどこを中心にするか)で縦に切り出す。
