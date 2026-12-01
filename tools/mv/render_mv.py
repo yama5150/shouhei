@@ -58,7 +58,7 @@ LYRICS = {
 
 # 絵:セクションごとの順番。小節数で切る(コーラスは2小節、ソロは1小節で速く)
 POOL = {
- "intro":   [("imgSea.jpg", "pan")],
+ "intro":   [("imgSea.jpg", "pan"), ("imgTitle.jpg", "in"), ("imgCity.jpg", "in"), ("imgSeal.jpg", "in")],
  "verse1":  [("imgCity.jpg", "in"), ("imgSeal.jpg", "in"), ("imgSalvage.jpg", "in"), ("sprN.jpg", "out")],
  "pre1":    [("imgKobo2.jpg", "in"), ("sprHmph.jpg", "out"), ("sdPurin.jpg", "in"), ("imgKitchen.jpg", "in")],
  "chorus1": [("imgRosy.jpg", "out"), ("imgMatsuri.jpg", "in"), ("sprYukata.jpg", "out"), ("imgHanabi.jpg", "in"), ("sprSmile.jpg", "out"), ("sdCocoa3.jpg", "in"), ("imgCalm.jpg", "in"), ("sdTsubusu.jpg", "in")],
@@ -71,7 +71,7 @@ POOL = {
  "final":   [("imgStage4.jpg", "in"), ("imgRedCrack.jpg", "out"), ("imgTransistor.jpg", "in"), ("sprSmile.jpg", "out"), ("imgKurama.jpg", "in"), ("imgSession4.jpg", "out"), ("imgCalm.jpg", "in"), ("imgRosy.jpg", "out")],
  "outro":   [("imgKobo2.jpg", "in"), ("imgEdBg.jpg", "in"), ("imgTitle.jpg", "in")],
 }
-BARS_PER = {"intro": 99, "verse1": 4, "pre1": 4, "chorus1": 2, "verse2": 4, "pre2": 4, "chorus2": 2, "break": 99, "bridge": 4, "solo": 1, "final": 2, "outro": 8}
+BARS_PER = {"intro": 8, "verse1": 4, "pre1": 4, "chorus1": 2, "verse2": 4, "pre2": 4, "chorus2": 2, "break": 99, "bridge": 4, "solo": 1, "final": 2, "outro": 8}
 
 shots = []
 def S(img, t0, t1, mv="in", fx=.5, fy=.42, amt=.12):
@@ -95,15 +95,19 @@ texts = []
 def T(lines, t0, t1, y=.80, size=50, font=FONT_JP, glow=True, track=.08, fade=.35):
     texts.append(dict(lines=lines, t0=t0, t1=t1, y=y, size=size, font=font, glow=glow, track=track, fade=fade))
 
-for name, lines in LYRICS.items():
+if SONG.get("lyrics"):   # 行ごとの時刻(timing.json)があればそれを使う
+    for t0, t1, ln in SONG["lyrics"]:
+        T([ln], t0 + .05, t1 - .15, y=.80, size=48 if len(ln) <= 18 else 42)
+else:                    # 無ければセクションの中に等間隔
+  for name, lines in LYRICS.items():
     a, b = SEC[name]; n = len(lines); seg = (b - a) / n
     for i, ln in enumerate(lines):
         t0 = snap(a + i * seg) + .05; t1 = a + (i + 1) * seg - .1
         T([ln], t0, t1, y=.80, size=48 if len(ln) <= 18 else 42)
 
 ia, ib = SEC["intro"]
-T(["CYBER ROSE", "CRIMSON"], .8, ib - .2, y=.46, size=104, font=FONT_EN, track=.10, fade=.5)
-T(["shou.5150"], .8, ib - .2, y=.60, size=40, track=.3, fade=.5)
+T(["CYBER ROSE", "CRIMSON"], .8, 15.5, y=.46, size=104, font=FONT_EN, track=.10, fade=.5)
+T(["shou.5150"], .8, 15.5, y=.60, size=40, track=.3, fade=.5)
 oa, ob = SEC["outro"]
 T(["CYBER ROSE", "CRIMSON"], TOTAL - 9, TOTAL, y=.42, size=104, font=FONT_EN, track=.10, fade=.6)
 T(["shouhei.vercel.app"], TOTAL - 7, TOTAL, y=.56, size=44, track=.06, fade=.6)
