@@ -754,9 +754,9 @@ const SEED_STAR = 30;
 // あそべるキャラ
 const CHARAS = {
   rize:  { name:'リゼ丸',     color:'#aed572', note:['みどりのリーゼントの ハムスター', 'バランスがいい'],
-           speed:3.2, puffs:4, hp:0 },
-  manju: { name:'まんじゅう', color:'#8b5a2b', note:['頭にタオルの もちもちハムスター', 'HP+1・ぷかぷか6回・足は少しおそい'],
-           speed:2.9, puffs:6, hp:1 },
+           speed:3.2, jump:-9.5, puffs:4, hp:0 },
+  manju: { name:'まんじゅう', color:'#8b5a2b', note:['頭にタオルの もちもちハムスター', 'HP+1・ぷかぷか6回・もちもちジャンプ'],
+           speed:3.2, jump:-10.2, puffs:6, hp:1 },
 };
 const CH = ()=> CHARAS[(player && player.chara) || 'rize'] || CHARAS.rize;
 const maxPuffs = ()=> CH().puffs; // ★ たね何こで もらえるか
@@ -966,7 +966,7 @@ function popup(x,y,text,color='#fff'){ popups.push({x,y,text,color,life:60}); }
 function updatePlayer(){  
   const p = player;  
   const water = !!STAGES[game.stage].water; // 水中ステージ
-  const SPEED = water ? 2.6 : CH().speed, GRAV = water ? (input.jump ? 0.05 : 0.13) : 0.45, JUMP = -9.5;  
+  const SPEED = water ? 2.6 : CH().speed, GRAV = water ? (input.jump ? 0.05 : 0.13) : 0.45, JUMP = CH().jump;  
   
   // 左右移動  
   if(input.left){ p.vx = -SPEED; p.dir = -1; }  
