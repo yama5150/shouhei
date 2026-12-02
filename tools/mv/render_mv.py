@@ -115,6 +115,15 @@ for img, p0, p1, mv, fx, fy in PINS:
     shots[:] = keep
     S(img, p0, p1, mv, fx, fy, amt=.10)
     XF[p0] = .5
+# ソロ:まとめ画像から切り出した10枚を、1小節ずつ額縁で
+GALLERY = ["gShamisen.jpg", "gMic.jpg", "gAudience.jpg", "gHall.jpg", "gEye.jpg", "gRoseHolo.jpg", "gThrone.jpg", "gCore.jpg", "gRuins.jpg", "gFaceUp.jpg"]
+g0, g1 = 205.8, SEC["final"][0]
+if all(os.path.exists(os.path.join(IMG, g)) for g in GALLERY):
+    shots[:] = [x for x in shots if x["t1"] <= g0 or x["t0"] >= g1] + [dict(x, t1=g0) for x in shots if x["t0"] < g0 < x["t1"]]
+    step = (g1 - g0) / len(GALLERY)
+    for k, g in enumerate(GALLERY):
+        shots.append(dict(img=g, t0=g0 + k * step, t1=g0 + (k + 1) * step, mv="in", fx=.5, fy=.5, amt=.04, framed=True))
+        FLASH.append((g0 + k * step, .12, .18))
 shots.sort(key=lambda s_: s_["t0"])
 
 texts = []
@@ -147,7 +156,7 @@ cache = {}
 FIT = {}   # 横長の画面に縦長・正方形の絵を出すとき: ぼかした同じ絵を背景に、絵全体を中央に置く
 LAND = W > H
 for s in shots:
-    if s["img"] in cache: continue
+    if s["img"] in cache or s.get("framed"): continue
     im = Image.open(os.path.join(IMG, s["img"])).convert("RGB")
     cache[s["img"]] = cover(im, W, H, 1 + s["amt"] + .02)
     if LAND and im.width / im.height < 1.3:
@@ -157,7 +166,29 @@ for s in shots:
         bg = Image.blend(bg, Image.new("RGB", (W, H), (6, 2, 12)), .45)
         FIT[s["img"]] = (bg, im)
 
+FRAMES = {}
+def framed(s, t):
+    """小さい絵を引き伸ばさず、ぼかした背景の上に額縁のように置く(まとめ画像から切り出した絵用)"""
+    if s["img"] not in FRAMES:
+        im = Image.open(os.path.join(IMG, s["img"])).convert("RGB")
+        bg = cover(im, W, H, 1.1); bx, by = (bg.width - W) // 2, (bg.height - H) // 2
+        bg = bg.crop((bx, by, bx + W, by + H)).filter(ImageFilter.GaussianBlur(int(30 * max(SC, .4))))
+        bg = Image.blend(bg, Image.new("RGB", (W, H), (6, 2, 12)), .5)
+        r = min(W * .80 / im.width, H * .50 / im.height, 2.4 * SC * 3)   # 2.4倍より大きくしない
+        fg = im.resize((int(im.width * r), int(im.height * r)), Image.LANCZOS)
+        FRAMES[s["img"]] = (bg, fg)
+    bg, fg = FRAMES[s["img"]]
+    p = min(1, max(0, (t - s["t0"]) / max(.001, s["t1"] - s["t0"])))
+    z = 1 + .04 * p
+    f2 = fg.resize((int(fg.width * z), int(fg.height * z)), Image.BILINEAR)
+    fr = bg.copy(); x = (W - f2.width) // 2; y = int(H * .40 - f2.height / 2)
+    b = max(2, int(6 * SC * 3 / 3))
+    ImageDraw.Draw(fr).rectangle((x - b, y - b, x + f2.width + b, y + f2.height + b), fill=(232, 210, 220))
+    fr.paste(f2, (x, y))
+    return fr
+
 def frame_of(s, t):
+    if s.get("framed"): return framed(s, t)
     big = cache[s["img"]]
     p = min(1, max(0, (t - s["t0"]) / max(.001, s["t1"] - s["t0"])))
     e = p * p * (3 - 2 * p)                      # なめらかに
