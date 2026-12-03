@@ -212,6 +212,13 @@
 @wait 1400
 @rewrite 鏡の方を、見ている。
 
+@img mirrorY_reach night
+@wait 1400
+鏡の中の少女が、こちらに手を伸ばしていた。
+
+この手は、まだ、どこにも触れていない。
+
+@img bedroom dark
 @choice 眠る>c1sleep|眠らない>c1awake
 
 *c1awake
