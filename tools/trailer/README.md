@@ -30,7 +30,7 @@ python3 -m venv /tmp/av && /tmp/av/bin/pip -q install librosa soundfile pillow f
 # 2. 絵(本編から取り出す。--ref は新しい絵が入っているブランチ)
 python3 .claude/skills/shouhei-release/scripts/extract_asset.py --ref origin/main \
   imgSea imgSalvage sprN imgKobo2 sdTsun imgMatsuri imgHanabi sprEleven imgUshio imgKishin \
-  sprSakuyaKen sprSomei imgBattle imgSeal imgCore imgDaiseido imgAoi imgCity imgRosy --out $WORK/img
+  sprSakuyaKen sprSomei imgSession4 imgSeal imgRedCrack imgDaiseido imgTransistor imgCity imgRosy --out $WORK/img
 cp tools/trailer/desk.jpg $WORK/img/
 
 # 3. フォント(npm から。本文は Shippori Mincho B1、タイトルは Cinzel)

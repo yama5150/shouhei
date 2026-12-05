@@ -43,9 +43,9 @@ S("imgSalvage.jpg", b(8), b(20), "in", .5, .38, .14)
 S("sprN.jpg", b(20), b(28), "out", .5, .3, .16)
 for k, im in enumerate(["imgKobo2.jpg", "sdTsun.jpg", "imgMatsuri.jpg", "imgHanabi.jpg"]):
     S(im, b(28 + 2 * k), b(30 + 2 * k), "in", .5, .45, .08)
-for k, im in enumerate(["sprEleven.jpg", "imgUshio.jpg", "imgKishin.jpg", "sprSakuyaKen.jpg", "sprSomei.jpg", "imgBattle.jpg"]):
+for k, im in enumerate(["sprEleven.jpg", "imgUshio.jpg", "imgKishin.jpg", "sprSakuyaKen.jpg", "sprSomei.jpg", "imgSession4.jpg"]):
     S(im, b(36 + 2 * k), b(38 + 2 * k), "in" if k % 2 == 0 else "out", .5, .38, .10)
-for k, im in enumerate(["imgSeal.jpg", "imgCore.jpg", "imgDaiseido.jpg", "imgAoi.jpg"]):
+for k, im in enumerate(["imgSeal.jpg", "imgRedCrack.jpg", "imgDaiseido.jpg", "imgTransistor.jpg"]):
     S(im, b(48 + k), b(49 + k), "in", .5, .45, .06)
 S("imgCity.jpg", b(52), b(60), "in", .5, .55, .10)
 S("imgRosy.jpg", b(60), BODY_END, "out", .5, .42, .14)
@@ -66,7 +66,7 @@ T(["「私の修理、あなたがやるのよ」"], b(28) + .15, b(36) - .1, y=
 T(["「――続けるよ。何回でも」"], b(53), b(60) - .1, y=.80, size=58, fade=.3)
 T(["CYBER ROSE", "CRIMSON"], b(64), BODY_END + .2, y=.47, size=112, font=FONT_EN, track=.10, fade=.25)
 T(["薔薇は、愛か、呪いか。"], b(66), BODY_END + .2, y=.64, size=56, track=.25, fade=.4)
-T(["全16話 × 12曲"], BODY_END + .5, TOTAL, y=.42, size=50, track=.3)
+T(["全17話 × 12曲"], BODY_END + .5, TOTAL, y=.42, size=50, track=.3)
 T(["iPhoneひとつで、遊べる。"], BODY_END + .9, TOTAL, y=.50, size=60, track=.18)
 T(["shouhei.vercel.app"], BODY_END + 1.5, TOTAL, y=.60, size=46, track=.06)
 
