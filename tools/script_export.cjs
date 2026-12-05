@@ -9,7 +9,7 @@ const ctx={}; vm.createContext(ctx);
 vm.runInContext(data+"\n;globalThis.__X={EPISODES,EP_ORDER,EP_TITLES,N};", ctx);
 const X=ctx.__X, build=(html.match(/name="build" content="([^"]+)"/)||[])[1];
 const out=[];
-out.push("# Cyber Rose Crimson 台本(全16話)","",
+out.push("# Cyber Rose Crimson 台本(全17話)","",
  `ゲーム本編(${build})から、地の文・台詞・選択肢だけを書き出したもの。画像・音楽・演出の指定は省いている。`,
  "原作・企画・音楽・ビジュアル shou.5150 / シナリオ shou.5150 × Claude","",
  "読み方:地の文はそのまま。台詞は「名前:「…」」。【選択肢】のあとの〈 〉は、その選択肢を選んだときだけ読む部分。","");
