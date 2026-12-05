@@ -47,8 +47,17 @@ for k, im in enumerate(["sprEleven.jpg", "imgUshio.jpg", "imgKishin.jpg", "sprSa
     S(im, b(36 + 2 * k), b(38 + 2 * k), "in" if k % 2 == 0 else "out", .5, .38, .10)
 for k, im in enumerate(["imgSeal.jpg", "imgRedCrack.jpg", "imgDaiseido.jpg", "imgTransistor.jpg"]):
     S(im, b(48 + k), b(49 + k), "in", .5, .45, .06)
-S("imgCity.jpg", b(52), b(60), "in", .5, .55, .10)
-S("imgRosy.jpg", b(60), BODY_END, "out", .5, .42, .14)
+# 動画素材(翔平が 2026-12-05 に渡したもの。WORK/vid/<名前>/0001.jpg … に連番で書き出して置く。24fps)
+def V(name, t0, t1, amt=.04):
+    shots.append(dict(img="vid:" + name, t0=t0, t1=t1, mv="in", fx=.5, fy=.45, amt=amt))
+if os.path.isdir(os.path.join(D, "vid", "gallery")):
+    V("gallery", b(52), b(60))                # エルザの絵が並ぶギャラリー ×「続けるよ。何回でも」
+else:
+    S("imgCity.jpg", b(52), b(60), "in", .5, .55, .10)
+if os.path.isdir(os.path.join(D, "vid", "ribbon")):
+    V("ribbon", b(60), BODY_END)              # 紅い月と後ろ姿、紅いリボン × タイトル
+else:
+    S("imgRosy.jpg", b(60), BODY_END, "out", .5, .42, .14)
 S("desk.jpg", BODY_END, TOTAL, "in", .45, .55, .06)
 
 # ショットの切れ目でのクロスフェード(秒)。静かな前半だけ柔らかく、盛り上がり以降は拍でカット
@@ -82,7 +91,7 @@ cache = {}
 FIT = {}   # 横長の画面に縦長・正方形の絵を出すとき: ぼかした同じ絵を背景に、絵全体を中央に置く
 LAND = W > H
 for s in shots:
-    if s["img"] in cache: continue
+    if s["img"] in cache or s["img"].startswith("vid:"): continue
     im = Image.open(os.path.join(IMG, s["img"])).convert("RGB")
     cache[s["img"]] = cover(im, W, H, 1 + s["amt"] + .02)
     if LAND and im.width / im.height < 1.3:
@@ -92,7 +101,29 @@ for s in shots:
         bg = Image.blend(bg, Image.new("RGB", (W, H), (6, 2, 12)), .45)
         FIT[s["img"]] = (bg, im)
 
+VID = {}
+def vid_frame(s, t):
+    name = s["img"][4:]
+    if name not in VID:
+        d = os.path.join(D, "vid", name)
+        VID[name] = [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(".jpg")]
+    fs = VID[name]
+    k = min(len(fs) - 1, int((t - s["t0"]) * 24))
+    im = Image.open(fs[k]).convert("RGB")
+    p = min(1, max(0, (t - s["t0"]) / max(.001, s["t1"] - s["t0"])))
+    z = 1 + s["amt"] * p
+    if W > H:   # 横長の画面: ぼかした同じコマを背景に、コマ全体を中央に
+        bg = cover(im, W, H, 1.0); bx, by = (bg.width - W) // 2, (bg.height - H) // 2
+        bg = bg.crop((bx, by, bx + W, by + H)).filter(ImageFilter.GaussianBlur(int(40 * SC)))
+        bg = Image.blend(bg, Image.new("RGB", (W, H), (6, 2, 12)), .45)
+        fh = int(H * .94 * z); fw = int(im.width * fh / im.height)
+        bg.paste(im.resize((fw, fh), Image.BILINEAR), ((W - fw) // 2, (H - fh) // 2)); return bg
+    big = cover(im, W, H, z)
+    x0 = (big.width - W) // 2; y0 = int((big.height - H) * s["fy"])
+    return big.crop((x0, y0, x0 + W, y0 + H))
+
 def frame_of(s, t):
+    if s["img"].startswith("vid:"): return vid_frame(s, t)
     big = cache[s["img"]]
     p = min(1, max(0, (t - s["t0"]) / max(.001, s["t1"] - s["t0"])))
     e = p * p * (3 - 2 * p)                      # なめらかに
