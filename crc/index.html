@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="v109">
+<meta name="build" content="v110">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Cyber Rose Crimson</title>
@@ -999,6 +999,7 @@ const EP1 = [
  {n:N,t:"踵を返そうとした、その瞬間。"},
  {glitch:true},
  {n:N,t:"棺の中の少女が、目を開けた。"},
+ {bg:"sea", dim:true},
  {spr:"n"},
  {n:N,t:"紅い瞳が、まっすぐに俺を見ていた。"},
  {n:EL,t:"「……逃げるの」"},
@@ -2276,6 +2277,7 @@ const EP7 = [
  {n:N,t:"エルザの背中が、紅く咲いた。"},
  {n:N,t:"記憶が、還っていく。俺との日々。源三との日々。そして──すべての周回の記憶が。"},
  {n:N,t:"彼女は泣いて、笑って、それから、妹たちを見た。"},
+ {bg:"kakukai", dim:true},
  {spr:"smile"},
  {n:EL,t:"「……4回目じゃないわ、咲耶」"},
  {n:EL,t:"「あなたたちが知らない分も入れたら──7回目よ」"},
@@ -2436,6 +2438,7 @@ const EP8 = [
  {n:YU,t:"「言ったろ。『初めましてから、何回でも』。──7回でも、70回でも、やり直せばいい」"},
  {jump:"ep8_yoru_go"},
  {label:"ep8_yoru_go"},
+ {bg:"kobo", dim:true},
  {spr:"smile"},
  {n:EL,t:"「……ほんとうに、変な人」"},
  {n:EL,t:"「312年、私を『所有』しようとした人はいた。でも、『何回でも出会う』なんて言った人は──あなただけよ」"},
@@ -2476,6 +2479,7 @@ const EP8 = [
  {n:N,t:"一瞬の、無音。"},
  {n:N,t:"世界が、息を止めた。"},
  {bg:"battle"},
+ {spr:"none"},
  {bgm:"crimson"},
  {glitch:true},
  {wash:true},
@@ -2534,6 +2538,7 @@ const EP8 = [
  {n:N,t:"お前には、それが計算できない。だって、それは──心だから。"},
  {spr:"smile"},
  {bg:"elzaLaugh2"},
+ {spr:"none"},
  {n:EL,t:"「聴きなさい、トランジスタ。これが──あなたが捨てた『揺らぎ』の音よ!!」"},
  {n:N,t:"エルザのRosy Edgeが、俺の音に乗って、極大に燃え上がる。"},
  {n:N,t:"ソメイの扇が、咲耶の剣が、その旋律に和した。"},
@@ -2583,6 +2588,7 @@ const EP8 = [
  {n:EL,t:"「何回『初めまして』を言わせる気? ……八回目で、もう覚えたわ」"},
  {n:EL,t:"「最後の一音。──一緒に」"},
  {bg:"elzaLaugh2"},
+ {spr:"none"},
  {spr:"none"},
  {bgm:"crimson"},
  {amb:true},
@@ -2669,6 +2675,7 @@ const EP8 = [
  {n:N,t:"月島電脳修理店は、今日も営業中だ。"},
  {n:N,t:"ソメイは時々ふらっと来て、コーヒーを飲んでいく。咲耶は「姉さんの様子見」と称して、週三で入り浸ってる。"},
  {n:N,t:"そして──"},
+ {bg:"kobo"},
  {spr:"n"},
  {n:EL,t:"「ユウジ。お茶」"},
  {n:YU,yu:"tehe",t:"「はいはい。……自分で淹れられるようになったろ、もう」"},
@@ -2722,6 +2729,7 @@ const EP8 = [
  {bgmStop:true},
  {curtain:""},
  {bg:"asa"},
+ {bg:"kobo"},
  {spr:"n"},
  {n:N,t:"……そんなふうにして、日々は続いてる。"},
  {n:N,t:"事件も、涙も、笑いも、暗黒物質も、ぜんぶ混ぜこぜのまま。"},
@@ -2963,6 +2971,7 @@ const OMAKE3 = [
  {n:N,t:"わかった。わかってしまった。"},
  {n:N,t:"温かい糖分+1024段階の味覚センサー+「俺が作った」という文脈データ──情報量が多すぎて、感情演算がオーバーフローしてるんだ。"},
  {n:N,t:"つまり今のエルザは──酔っ払いだ。ココアで。"},
+ {bg:"kobo", dim:true},
  {spr:"sdCocoa3"},
  {n:EL,t:"「ユウジ、だいすき……にゃあー……」"},
  {n:YU,yu:"bik",t:"「にゃあー!? 猫要素どこから来た!?」"},
@@ -2990,6 +2999,7 @@ const OMAKE3 = [
  {n:N,t:"気づいたら、押し倒されていた。ソファの上。俺の顔の横に、彼女の両手。"},
  {n:N,t:"長い黒髪が、カーテンみたいに世界を閉じて──ココアの甘い匂いと、彼女の吐息だけが、近い。"},
  {bg:"funyu"},
+ {spr:"none"},
  {n:EL,t:"「──つかまえた」"},
  {n:YU,yu:"ase",t:"「エ、エルザさん!? 正気に戻ろう!? な!?」"},
  {n:EL,t:"「正気よ。演算はクリア。……嘘。ぜんぶ、ふわふわしてる」"},
@@ -3077,6 +3087,7 @@ const EX1 = [
  {n:N,t:"【所感:8回目は、少しだけ、違うかもしれない】",gt:true},
  {curtain:""},
  {bg:"asa"},
+ {bg:"kobo"},
  {spr:"smile"},
  {n:N,t:"──それから、ずっと後。白い月の朝。"},
  {n:EL,t:"「……というログが残ってるのよね。恥ずかしいから、絶対に見せないけど」"},
@@ -3220,6 +3231,7 @@ const EN2 = [
  {gauge:{armor:60, reso:62}},
  {n:N,t:"機体の同期が、乱れ始めた。コアの鼓動と、再生波形が、ずれていく。"},
  {n:N,t:"振動波が、自分自身の関節を軋ませる。音圧砲の照準が、泳ぐ。"},
+ {bg:"kishin"},
  {spr:"n"},
  {n:EL,t:"「──見えたわ」"},
  {n:EL,t:"「妹が……蔵馬が、内側から道を開けてくれてる!!」"},
@@ -3351,6 +3363,7 @@ const EN3 = [
  {n:USH,t:"「──────」"},
  {n:EL,t:"「教えてあげる。音楽が世界を変えるって、どういうことか」"},
  {bg:"mic"},
+ {spr:"none"},
  {n:EL,t:"「──ユウジ!!」"},
  {bgm:"gyakuten"},
  {live:{bpm:144, song:"gyakuten", tag:"Track 10 逆転"}},
@@ -3380,6 +3393,7 @@ const EN3 = [
  {liveLayer:"sword"},
  {n:SAK,t:"「……姉さんの隣は、私の場所じゃない」"},
  {n:SAK,t:"「でも。……後ろなら、いい?」"},
+ {bg:"daiseido", dim:true},
  {spr:"n"},
  {n:EL,t:"「ばか。とっくに、あなたの場所よ」"},
  {n:N,t:"咲耶は、何も答えなかった。代わりに、剣の音が、ひとつ大きくなった。"},
@@ -3935,7 +3949,11 @@ function gaugeNow(){
 function worldNow(){
   return {bg:curBgKey, dim:curBgDim, spr:curSprKey, bgm:curBgmKey||"",
           bgv:curBgvKey, amb:!!state.ambOff, wash:curWash, bat:curBattle,
-          g:gaugeNow()};
+          g:gaugeNow(),
+          // v110: 無音・ライブ演出・ゲージの名前も持つ(途中再開やLOGで戻ったときに消えていた)
+          sil:!!silentMode,
+          live:liveCfg?{bpm:liveCfg.bpm, song:liveCfg.song, tag:liveCfg.tag, layers:Object.assign({},liveCfg.layers)}:null,
+          gl:[(document.querySelector("#gArmor .bgLabel")||{}).textContent||"", (document.querySelector("#gReso .bgLabel")||{}).textContent||""]};
 }
 function worldRestore(w){
   if(!w) return;
@@ -3946,6 +3964,11 @@ function worldRestore(w){
   curBgvKey=w.bgv||"";
   if(w.bgm) playBgm(w.bgm); else stopBgm();
   state.ambOff=!!w.amb; updateAmb();
+  silentMode=!!w.sil; $("stage").classList.toggle("silent", silentMode);
+  setLive(w.live?{bpm:w.live.bpm, song:w.live.song, tag:w.live.tag}:false);
+  if(w.live && liveCfg) liveCfg.layers=Object.assign({}, w.live.layers||{});
+  if(w.gl){ const la=document.querySelector("#gArmor .bgLabel"), lb=document.querySelector("#gReso .bgLabel");
+    if(la&&w.gl[0]) la.textContent=w.gl[0]; if(lb&&w.gl[1]) lb.textContent=w.gl[1]; }
   $("crimsonWash").classList.toggle("on", !!w.wash); curWash=!!w.wash;
   $("battleUI").classList.toggle("show", !!w.bat); curBattle=!!w.bat;
   if(w.g){   // 戻った先の残量に合わせる。今の値のままだと戦況が食い違う
@@ -4329,7 +4352,12 @@ function liveSchedule(){
   const hold=Math.max(1,Math.ceil(curText.length/16))*bar;
   let ms=hold*1000;
   if(liveSynced()){ const tq=bgmT0+Math.ceil((actx.currentTime+hold-0.2-bgmT0)/bar)*bar; ms=Math.max(200,(tq-actx.currentTime)*1000); }
-  liveTimer=setTimeout(()=>{ if(liveCfg&&waitingTap&&state.i===i0&&!state.skip) advance(); }, ms);
+  liveTimer=setTimeout(function tick(){
+    if(!(liveCfg&&waitingTap&&state.i===i0&&!state.skip)) return;
+    // LOG やメニューを開いている間は進めない(閉じたら次の小節で進む)
+    const lv=$("logView"); if(lv&&lv.classList.contains("show")){ liveTimer=setTimeout(tick, 4*60000/liveCfg.bpm); return; }
+    advance();
+  }, ms);
 }
 function seBoom(t,len){
   const n=seNoise(), f=actx.createBiquadFilter(); f.type="lowpass";
