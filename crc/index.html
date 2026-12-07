@@ -4987,7 +4987,7 @@ const TRACKS=[
 const SUNO_USER = "https://suno.com/@shouyama";
 const SUNO_ID = {
   bara:     "7e15f374-b2bc-4e67-9df6-dee22ead9cdd",
-  crimson:  "ffd58d86-0427-4da8-b5bc-34471d35fb9a",
+  crimson:  "https://suno.com/s/eVnYdrvu5XSQJlx4",
   doukoku:  "98ccb235-92fc-421f-b339-3857d5dd0d8d",
   ephemeral:"f5b573ec-7619-4e99-a3e8-8b112f7baa63",
   gag:      "ad7eb6ad-aa90-46d5-8ca5-313bcfa19f25",
@@ -4999,7 +4999,8 @@ const SUNO_ID = {
   seijaku:  "3973efbb-4ece-482a-8ae4-07dbb4d31a3e"
 };
 function sunoLink(key){
-  return SUNO_ID[key] ? "https://suno.com/song/"+SUNO_ID[key] : SUNO_USER;
+  const v=SUNO_ID[key];   // ID か、共有リンク(https://suno.com/s/…)をそのまま
+  return v ? (v.startsWith("http") ? v : "https://suno.com/song/"+v) : SUNO_USER;
 }
 
 /* 曲 → ジャケット。ASSETSの既存画像を使うので容量は増えない */
