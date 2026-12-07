@@ -498,7 +498,7 @@ const TRACKS=[
  ["bara","薔薇の涙","泣かせ担当。BPM152——涙は、意外と速い。","7e15f374-b2bc-4e67-9df6-dee22ead9cdd"],
  ["doukoku","慟哭グラデーション","悲劇の章のためのEDテーマ。","98ccb235-92fc-421f-b339-3857d5dd0d8d"],
  ["genkei","涙の赤、忘却の青、混ぜれば紫、電脳の熱","第一世代。源三の十八番。すべての封印を開ける鍵。","15b1778c-2e1f-434e-b093-0d8f9739903b"],
- ["crimson","Eruza: Cyber Rose Crimson","第二世代。解禁は物語上、ただ二度だけ。","5d8d0013-a8e7-4ff1-9bcc-51b2cd335205"],
+ ["crimson","Eruza: Cyber Rose Crimson","第二世代。解禁は物語上、ただ二度だけ。","https://suno.com/s/eVnYdrvu5XSQJlx4"],
  ["ephemeral","Eruza: Ephemeral Cyber Rose","第三世代。すべてが終わった後の、白い月の曲。","f5b573ec-7619-4e99-a3e8-8b112f7baa63"],
  ["itami","涙の赤、忘却の青、混ぜれば紫、電脳の痛 (Remastered)","第一世代の戦闘形態。熱は癒し、痛は討つ。","e0614b57-22b3-4af2-931f-055fe474ebc6"],
  ["kodou","鼓動","対機神戦。機械の駆動音の奥に、盗まれた鼓動が脈打っている。","4160cfb0-3798-4dcb-a1df-90ccc4a4d4d6"],
@@ -514,7 +514,7 @@ ol.innerHTML=TRACKS.map((t,i)=>`
     <button class="play" type="button" aria-label="${t[1]} を試聴">${PLAY}</button>
     <div class="t"><div class="num">TRACK ${String(i+1).padStart(2,"0")}</div>
       <div class="name">${t[1]}</div><div class="desc">${t[2]}</div><div class="bar"><i></i></div></div>
-    <a class="suno" href="${t[3]?"https://suno.com/song/"+t[3]:"https://suno.com/@shouyama"}" target="_blank" rel="noopener">Suno</a>
+    <a class="suno" href="${t[3]?(t[3].startsWith("http")?t[3]:"https://suno.com/song/"+t[3]):"https://suno.com/@shouyama"}" target="_blank" rel="noopener">Suno</a>
   </li>`).join("");
 
 const audio=new Audio(); audio.preload="none";

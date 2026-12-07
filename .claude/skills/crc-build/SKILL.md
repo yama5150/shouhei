@@ -78,7 +78,8 @@ for f in /tmp/c*.js; do node --check "$f" && echo "$f OK"; done
 node tools/verify.cjs crc/index.html
 
 # ③ 通しプレイ ── 実ブラウザで全話を最後まで自動で進める
-python3 tools/qa.py            # 全16話
+python3 tools/qa.py            # 全17話(選択肢はいつも1つ目)
+python3 tools/qa.py --last     # 選択肢をいつも最後のものにして通す(分岐の取りこぼし確認)
 python3 tools/qa.py 8 en3      # 話数指定
 python3 tools/qa.py --mem      # renderer の実メモリも出す
 ```
