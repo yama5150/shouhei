@@ -10,7 +10,7 @@
 | 第一章　目覚め | 10分 | ✅ 脚本 v0.1（`chapters/ch1.js`） |
 | 第二章　優しい記憶 | 12分 | ✅ 脚本 v0.1（`chapters/ch2.js`） |
 | 第三章　継ぎ接ぎの愛 | 13分 | ✅ 脚本 v0.1（`chapters/ch3.js`） |
-| 第四章　許されない願い | 12分 | 未着手 |
+| 第四章　許されない願い | 12分 | ✅ 脚本 v0.1（`chapters/ch4.js`） |
 | 第五章　最後の一片 | 9分 | 未着手（「イタイ」は `works/demo_itai` が原型） |
 | 終章　おやすみ。 | 4分 | 未着手 |
 
@@ -27,7 +27,7 @@
 - 演出命令（画面に出ない）
   - `@img 絵の名前 [night|dark|cold|sepia|smoke]` … 絵（`assets/img/` の名前）。`@img none` で黒
     - **絵がまだない名前を書いてもよい。** 黒い仮の背景で進む。`?debug` をつけて開くと、仮の背景に絵の名前が出る
-  - `@bgm lullaby|liar|obscure|obscure_far|theme` ／ `@bgm stop|fade|cut`
+  - `@bgm lullaby|liar|obscure|obscure_far|theme` ／ `@bgm stop|fade|cut` ／ `@bgm theme@44`（曲の44秒から流す）
   - `@se wind|bell|step|door|chair|cloth|clink|candle|thread|clock|cough|slam`（仮の合成音）
   - `@wait ミリ秒` ／ `@flash red|white` ／ `@bulge`（絵が内側から膨らむ） ／ `@ash on|off`
   - `@rewrite 新しい文` … 直前の一文が消えて書き換わる

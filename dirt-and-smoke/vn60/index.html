@@ -89,6 +89,7 @@ body{font-family:"DSSerif","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--
 <script src="chapters/ch1.js"></script>
 <script src="chapters/ch2.js"></script>
 <script src="chapters/ch3.js"></script>
+<script src="chapters/ch4.js"></script>
 <!-- 章を書いたら、ここに1行ずつ足す -->
 <script>
 (()=>{
@@ -218,9 +219,10 @@ function bgm(cmd){
     vol(t,0,sec); setTimeout(()=>{ if(curBgm!==t) t.a.pause(); },sec*1000+80); return;
   }
   stopWind();
-  const t=track(cmd); if(curBgm===t) return;
-  if(curBgm){ const o=curBgm; vol(o,0,1); setTimeout(()=>{ if(curBgm!==o) o.a.pause(); },1100); }
-  curBgm=t; if(!t.a.loop||t.def.loopEnd) t.a.currentTime=0;
+  const [nm,off]=cmd.split('@');                // 「theme@44」＝曲の44秒から流す
+  const t=track(nm); if(curBgm===t&&!off) return;
+  if(curBgm&&curBgm!==t){ const o=curBgm; vol(o,0,1); setTimeout(()=>{ if(curBgm!==o) o.a.pause(); },1100); }
+  curBgm=t; if(off) t.a.currentTime=+off; else if(!t.a.loop||t.def.loopEnd) t.a.currentTime=0;
   t.a.play().catch(()=>{}); vol(t,t.def.vol,1.5);
   return t;
 }
