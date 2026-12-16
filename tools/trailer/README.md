@@ -30,7 +30,7 @@ python3 -m venv /tmp/av && /tmp/av/bin/pip -q install librosa soundfile pillow f
 # 2. 絵(本編から取り出す。--ref は新しい絵が入っているブランチ)
 python3 .claude/skills/shouhei-release/scripts/extract_asset.py --ref origin/main \
   imgSea imgSalvage sprN imgKobo2 sdTsun imgMatsuri imgHanabi sprEleven imgUshio imgKishin \
-  sprSakuyaKen sprSomei imgBattle imgSeal imgCore imgDaiseido imgAoi imgCity imgRosy --out $WORK/img
+  sprSakuyaKen sprSomei imgSession4 imgSeal imgRedCrack imgDaiseido imgTransistor imgCity imgRosy --out $WORK/img
 cp tools/trailer/desk.jpg $WORK/img/
 
 # 3. フォント(npm から。本文は Shippori Mincho B1、タイトルは Cinzel)
@@ -66,3 +66,15 @@ LP の表紙(`crc/lp/img/trailer-*.webp`)は、タイトルが出ている 33.0 
 - 本編の「──」(罫線 U+2500)は Shippori Mincho に無く文字化けする。トレーラーでは「――」(U+2015)にする
 - 横長では、縦長・正方形の絵はぼかした同じ絵を背景に敷き、絵全体を中央に置く(切ると顔しか残らない)
 - 文字の後ろには暗い帯を敷く。どの絵の上でも読めるように
+
+## 動画素材(2026-12-05 追加)
+
+翔平が渡した6秒の動画2本を、`render.py` の `V()` で差し込んでいる。WORK に連番で書き出して置く(24fps):
+
+```bash
+mkdir -p $WORK/vid/gallery $WORK/vid/ribbon
+ffmpeg -i ギャラリーの動画.mp4 -an -q:v 2 $WORK/vid/gallery/%04d.jpg   # エルザの絵が並ぶ → 「続けるよ。何回でも」
+ffmpeg -i リボンの動画.mp4     -an -q:v 2 $WORK/vid/ribbon/%04d.jpg    # 紅い月と後ろ姿 → タイトル
+```
+
+フォルダが無ければ、元の絵(`imgCity` / `imgRosy`)に戻る。動画そのものはリポジトリに入れていない。

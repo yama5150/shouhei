@@ -26,7 +26,7 @@ CHROME = _c[-1] if _c else "chromium"
 # ページ内で完結させる。1行ごとに CDP を往復すると桁違いに遅くなる
 DRIVER = r"""
 async (args) => {
-  const [ep, capMs] = args;
+  const [ep, capMs, pickMode] = args;
   try{ if(typeof leaveEd==='function') leaveEd(); }catch(e){}
   try{ if(typeof clearEdTimers==='function') clearEdTimers(); }catch(e){}
   const edEl = document.getElementById('ed');
@@ -55,8 +55,9 @@ async (args) => {
     if (box.classList.contains('show')) {
       const cb = box.querySelectorAll('.choice');
       if (cb.length) {
-        picks.push(state.i + ':' + cb[0].textContent.slice(0, 16));
-        cb[0].click(); choices++; state.skip = true;
+        const ci = pickMode === 'last' ? cb.length - 1 : 0;   // --last で毎回最後の選択肢を選ぶ
+        picks.push(state.i + ':' + cb[ci].textContent.slice(0, 16));
+        cb[ci].click(); choices++; state.skip = true;
         lastChange = performance.now(); continue;
       }
     }
@@ -112,7 +113,7 @@ def main():
         pg.evaluate("ensureCtx && ensureCtx()")
         for ep in order:
             try:
-                r = pg.evaluate(DRIVER, [ep, 150000])
+                r = pg.evaluate(DRIVER, [ep, 150000, "last" if "--last" in sys.argv else "first"])
             except Exception as e:
                 r = {"ep": ep, "end": "EXCEPTION", "err": str(e)[:200]}
             t = titles.get(ep) if isinstance(titles, dict) else None
