@@ -68,6 +68,17 @@ ruby rt{font-size:.42em;letter-spacing:0;color:#8e887f}
 #title .note{position:absolute;bottom:20px;left:0;right:0;font-size:11px;color:#4a4650;letter-spacing:.15em;line-height:2}
 #chap h1{font-weight:400;font-size:13px;letter-spacing:.6em;color:#7d776e;margin-left:.6em}
 #chap h2{font-weight:400;font-size:clamp(20px,3vw,28px);letter-spacing:.5em;color:#cfc8bc;margin:18px 0 0 .5em}
+#title{background:#000}
+#titleArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;filter:blur(1px)}
+#title > div{position:relative;z-index:1}
+@media (orientation:landscape){
+  #titleArt{position:relative;inset:auto;width:auto;height:88vh;opacity:1;filter:none;box-shadow:0 0 40px rgba(0,0,0,.9);margin-right:5vw}
+  #title{flex-direction:row}
+  #title .note{left:auto;right:0;width:52%}
+}
+#chapArt{display:block;max-height:46vh;max-width:70vw;margin:0 auto 20px;box-shadow:0 0 30px rgba(0,0,0,.9);opacity:0;transform:scale(.97);transition:opacity 1.6s,transform 3s}
+#chap:not(.hide) #chapArt{opacity:1;transform:scale(1)}
+@media (orientation:landscape){ #chapArt{max-height:52vh} }
 #chaplist{display:none}
 /* 操作ボタン（CRCと同じ LOG・AUTO・SKIP・TITLE） */
 #bar{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:12;display:flex;gap:4px;opacity:0;pointer-events:none;transition:opacity .6s}
@@ -106,8 +117,8 @@ ruby rt{font-size:.42em;letter-spacing:0;color:#8e887f}
   <div id="confirm"><div><p>タイトルに戻りますか？<br><small>「つづきから」で、少し前の場面から再開できます</small></p><button id="cfYes">もどる</button><button id="cfNo">やめる</button></div></div>
   <div id="flash"></div>
   <div id="flood"></div>
-  <div class="card hide" id="chap"><div><h1 id="chapA"></h1><h2 id="chapB"></h2></div></div>
-  <div class="card" id="title"><div>
+  <div class="card hide" id="chap"><div><img id="chapArt" alt=""><h1 id="chapA"></h1><h2 id="chapB"></h2></div></div>
+  <div class="card" id="title"><img id="titleArt" src="../assets/img/keyvisual_poster.jpg" alt=""><div>
     <h1>DIRT AND SMOKE</h1><h2>姉 妹 編</h2>
     <button id="bNew">はじめから</button>
     <button id="bCont" disabled>つづきから</button>
@@ -378,13 +389,14 @@ async function opening(){
   await typeLine(again?'灰と煙の中で、私《白》は、また目を覚ました。':'灰と煙の中で、私《白》は目を覚ました。');
   await tapPromise(); clearText(); layout('');
 }
+function chapArt(){ $('chapArt').src=IMG+'kv_ch'+chNo+'.jpg'; }
 async function chapterTitle(C){
-  const c=$('chap'); $('chapA').textContent=C.title; $('chapB').textContent=C.sub; c.classList.remove('hide');
+  chapArt(); const c=$('chap'); $('chapA').textContent=C.title; $('chapB').textContent=C.sub; c.classList.remove('hide');
   locked=true; await sleep(3200); c.classList.add('hide'); await sleep(1400); locked=false;
 }
 async function chapterEnd(C){
   locked=true; clearText(); bgm('fade'); if(ctx) stopWind(); setImg('none'); await sleep(1500);
-  const c=$('chap'); $('chapA').textContent=C.title; $('chapB').textContent=C.sub+'　了'; c.classList.remove('hide');
+  chapArt(); const c=$('chap'); $('chapA').textContent=C.title; $('chapB').textContent=C.sub+'　了'; c.classList.remove('hide');
   await sleep(3000); c.classList.add('hide'); await sleep(1400); locked=false;
   store.set(SAVE,{ch:chNo+1,pc:0,img:{name:'none',filt:''},bgm:null,noname:false});
 }
