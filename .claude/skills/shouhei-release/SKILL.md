@@ -142,6 +142,10 @@ python3 -m venv /tmp/qv && /tmp/qv/bin/pip -q install "qrcode[pil]" opencv-pytho
    CRC v88.1(PR #25)で起きた。`main` は新しいのに、10分たっても本番は前の版のまま、PR に vercel[bot] のコメントも無い。
    → `git fetch` で `main` に入ったかを先に確かめる(エラーでも通っていることがある)。本番が変わらなければ、
    Vercel の Deployments から `main` をデプロイし直してもらうか、次のマージで一緒に出す
+11. **マージしても Vercel に合図が届かないことがある(2026-12-16、PR #37)。** エラーは出ない。
+    作業ブランチのコミットには Vercel の「Deployment has completed」が付くのに、`main` のマージコミットには何も付かない
+    (`gh api repos/yama5150/shouhei/commits/<sha>/status` で statuses が 0 件)。Vercel 側は正常(ステータスページも緑)。
+    → 中身のある変更をもう1つ PR にしてマージすれば、そのときに `main` の最新がまとめて出る。空のコミットは使わない
 10. **CRC のマージは時間がかかる。** 41MB のファイルの差分なので、GitHub の API が詰まりやすい
 
 ## 他の作業との関係

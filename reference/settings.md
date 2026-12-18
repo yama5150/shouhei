@@ -10,7 +10,7 @@
 
 **新しいセッションはここだけ読めば状況がわかる。** 詳細は各節へ。
 
-最終更新: 2026-12-06(v110・作業ブランチ)
+最終更新: 2026-12-17(v111・本番)
 
 ### 公開中
 
@@ -19,8 +19,7 @@ https://shouhei.vercel.app/play     ← 本編
 https://shouhei.vercel.app/         ← 紹介LP(トレーラーあり)
 ```
 
-`main` が公開版で、Vercel が1〜2分で本番に出す。**本番は v108**(全17話)。
-作業ブランチ `claude/elegant-dijkstra-w9yj7t` に **v110**(主題歌シン・夜間点検)が乗っていて、PR待ち。
+`main` が公開版で、Vercel が1〜2分で本番に出す。**本番は v111**(全17話・主題歌シン・BGM「刻」と主題歌インスト)。
 確認用のプレビュー(誰でも開ける):`https://shouhei-git-claude-elegant-dijkstra-w9yj7t-yama5150-22e2a646.vercel.app/play`
 毎ビルド `tools/qa.py` と `tools/qa.py --last`(選択肢の最初と最後)で全17話を通している。
 
