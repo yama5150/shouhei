@@ -141,6 +141,7 @@ ruby rt{font-size:.42em;letter-spacing:0;color:#8e887f}
 <script src="chapters/ch3.js"></script>
 <script src="chapters/ch4.js"></script>
 <script src="chapters/ch5.js"></script>
+<script src="chapters/ch6.js"></script>
 <!-- 章を書いたら、ここに1行ずつ足す -->
 <script>
 (()=>{
@@ -378,6 +379,7 @@ async function runChapter(n,startPc=0,state=null){
       case 'choice': { const to=await choose(a); if(my!==runId) return; pc=P.labels[to]; clearText(); break; }
       case 'opening': await opening(); break;
       case 'chaptertitle': await chapterTitle(C); break;
+      case 'ending': setSkip(false); await endingSeq(C); return;
       case 'chapterend': setSkip(false); await chapterEnd(C); if(my!==runId) return; return runChapter(n+1);
     }
   }
@@ -412,6 +414,33 @@ async function chapterEnd(C){
 }
 async function toBeContinued(){
   layout('center'); clearText(); await typeLine('（つづく）'); document.title='END';
+  if(!AUTO){ await tapPromise(); location.reload(); }
+}
+
+/* ---------- 終章：主題歌のフル尺に合わせて絵と言葉を切り替える ---------- */
+async function endingSeq(C){
+  const my=runId; locked=true; hint.classList.remove('on'); clearText(); layout('center');
+  const cues=(C.ending||[]).slice().sort((a,b)=>a[0]-b[0]);
+  const t=bgm('theme'); const a=t&&t.a; const start=performance.now();
+  const now=()=>FAST?(performance.now()-start)/1000*60:(a&&a.currentTime>0?a.currentTime:(performance.now()-start)/1000);
+  const dur=()=>FAST?280:((a&&a.duration)||269);
+  let i=0;
+  await new Promise(res=>{
+    const iv=setInterval(()=>{
+      if(my!==runId){ clearInterval(iv); res(); return; }
+      const tt=now();
+      while(i<cues.length&&tt>=cues[i][0]){ const [,k,v]=cues[i++];
+        if(k==='img') setImg(v);
+        if(k==='lyric'||k==='credit'){ clearText(); typeLine(v); }
+        if(k==='clear') clearText(); }
+      if(tt>=dur()-0.1||(a&&a.ended)){ clearInterval(iv); res(); }
+    },120);
+  });
+  if(my!==runId) return;
+  setImg('none'); clearText(); ashOn=false; await sleep(3500);
+  store.set(CLEAR,true); store.set(SAVE,null);
+  await typeLine('おやすみ。'); document.title='END';
+  locked=false;
   if(!AUTO){ await tapPromise(); location.reload(); }
 }
 
