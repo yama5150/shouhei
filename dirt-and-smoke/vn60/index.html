@@ -64,6 +64,27 @@ body{font-family:"DSSerif","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--
 #chap h1{font-weight:400;font-size:13px;letter-spacing:.6em;color:#7d776e;margin-left:.6em}
 #chap h2{font-weight:400;font-size:clamp(20px,3vw,28px);letter-spacing:.5em;color:#cfc8bc;margin:18px 0 0 .5em}
 #chaplist{display:none}
+/* 操作ボタン（CRCと同じ LOG・AUTO・SKIP・TITLE） */
+#bar{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:12;display:flex;gap:4px;opacity:0;pointer-events:none;transition:opacity .6s}
+#bar.on{opacity:1;pointer-events:auto}
+#bar button{font:inherit;font-size:10.5px;letter-spacing:.18em;color:#8b858e;background:rgba(8,7,10,.55);border:1px solid #2e2a33;padding:5px 9px 5px 10px}
+#bar button.act{color:#d8d1c5;border-color:#6f6973;background:rgba(40,36,44,.75)}
+#log{position:absolute;inset:0;z-index:30;background:#060508;display:none;flex-direction:column}
+#log.on{display:flex}
+#log header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 10px;border-bottom:1px solid #2a262e;font-size:12px;letter-spacing:.3em;color:#8b858e}
+#log header small{letter-spacing:.1em;color:#5c5761;font-size:10.5px}
+#log header button{font:inherit;font-size:12px;letter-spacing:.2em;color:#a39d94;background:none;border:1px solid #3c3741;padding:5px 12px}
+#logList{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 6vw 30px;font-size:15px;line-height:1.9}
+#logList .e{padding:6px 8px;border-radius:2px}
+#logList .e.jump:active{background:#1d1a20}
+#logList .e .nm{display:block;font-size:.7em;letter-spacing:.3em;color:#7d776e}
+#logList .e.ch{color:#6f6973;font-size:12px;letter-spacing:.4em;text-align:center;margin:14px 0 6px}
+#logList .e.pick{color:#a39d94}
+#confirm{position:absolute;inset:0;z-index:31;background:rgba(0,0,0,.93);display:none;align-items:center;justify-content:center;text-align:center}
+#confirm.on{display:flex}
+#confirm p{font-size:14px;line-height:2.1;letter-spacing:.1em;margin-bottom:22px}
+#confirm p small{color:#7d776e;font-size:11.5px}
+#confirm button{font:inherit;font-size:13px;letter-spacing:.3em;color:#d8d1c5;background:rgba(20,18,22,.9);border:1px solid #3c3741;padding:9px 22px;margin:0 8px}
 #chaplist.on{display:block}
 </style>
 </head>
@@ -75,6 +96,9 @@ body{font-family:"DSSerif","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--
   <div id="win"></div>
   <div id="choices"></div>
   <div id="hint">▼</div>
+  <div id="bar"><button data-k="log">LOG</button><button data-k="auto">AUTO</button><button data-k="skip">SKIP</button><button data-k="title">TITLE</button></div>
+  <div id="log"><header><span>LOG <small>行を選ぶと、そこから読み直せます</small></span><button id="logClose">とじる</button></header><div id="logList"></div></div>
+  <div id="confirm"><div><p>タイトルに戻りますか？<br><small>「つづきから」で、少し前の場面から再開できます</small></p><button id="cfYes">もどる</button><button id="cfNo">やめる</button></div></div>
   <div id="flash"></div>
   <div class="card hide" id="chap"><div><h1 id="chapA"></h1><h2 id="chapB"></h2></div></div>
   <div class="card" id="title"><div>
@@ -97,7 +121,8 @@ body{font-family:"DSSerif","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--
 const Q=new URLSearchParams(location.search);
 const FAST=Q.has('fast'), AUTO=Q.has('auto'), DEBUG=Q.has('debug');
 const $=id=>document.getElementById(id);
-const sleep=ms=>new Promise(r=>setTimeout(r,FAST?Math.min(ms,20):ms));
+let skipMode=false, autoMode=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,FAST?Math.min(ms,20):(skipMode?Math.min(ms,60):ms)));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const IMG='../assets/img/';
 const CH=window.CHAPTERS||{};
@@ -137,7 +162,7 @@ function typeLine(text,name){
   const body=document.createElement('span'); div.appendChild(body); win.appendChild(div);
   const toks=tokens(text);
   return new Promise(res=>{
-    let k=0; const speed=FAST?0:40;
+    let k=0; const speed=(FAST||skipMode)?0:40;
     const finish=()=>{ while(k<toks.length) addTok(body,toks[k++]); clearInterval(iv); typing=null; res(div); };
     typing=finish; const iv=setInterval(()=>{ if(k<toks.length) addTok(body,toks[k++]); else finish(); },speed||1);
     if(!speed) finish();
@@ -256,11 +281,22 @@ function se(name){ if(!ctx||!SE[name]) return; if(name==='wind'||name==='clock')
 
 
 /* ---------- 進行 ---------- */
-let chNo=1, P=null, pc=0, locked=false, waitTap=null, curBgmName=null;
+let chNo=1, P=null, pc=0, locked=false, waitTap=null, curBgmName=null, runId=0;
+const LOG=[];   // 読んだ行の記録（LOGで見る・その行から読み直す）
 const SAVE='ds60_save', CLEAR='ds60_cleared', OPEN='ds60_opened';
-function tapPromise(){ if(AUTO) return sleep(1); hint.classList.add('on'); return new Promise(r=>waitTap=()=>{ hint.classList.remove('on'); waitTap=null; r(); }); }
+function tapPromise(len=0){
+  if(AUTO) return sleep(1);
+  if(skipMode) return sleep(40);
+  hint.classList.add('on');
+  return new Promise(r=>{
+    let t=null; const done=()=>{ clearTimeout(t); hint.classList.remove('on'); waitTap=null; r(); };
+    waitTap=done;
+    if(autoMode) t=setTimeout(done,1400+len*75);       // AUTO：読み終わる頃に自動で進む
+  });
+}
 $('app').addEventListener('pointerdown',e=>{
-  if(e.target.closest('button')||e.target.closest('.card:not(.hide)')) return;
+  if(e.target.closest('button')||e.target.closest('.card:not(.hide)')||e.target.closest('#log,#confirm,#bar')) return;
+  if(skipMode){ setSkip(false); return; }               // SKIP中にタップしたら止める
   if(typing){ typing(); return; }
   if(locked) return;
   if(waitTap) waitTap();
@@ -269,33 +305,36 @@ function save(){ store.set(SAVE,{ch:chNo,pc,img:cur,bgm:curBgmName,noname}); }
 function openedMax(){ return store.get(OPEN)||1; }
 
 async function runChapter(n,startPc=0,state=null){
+  const my=++runId;
   chNo=n; const C=CH[n]; if(!C){ await toBeContinued(); return; }
   P=parse(C.script); pc=startPc; noname=state?!!state.noname:false;
   store.set(OPEN,Math.max(openedMax(),n));
   if(state){ if(state.img) setImg(state.img.name,state.img.filt); if(state.bgm) { curBgmName=state.bgm; bgm(state.bgm); } }
   layout('');
+  if(!startPc) LOG.push({kind:'ch',text:C.title+'　'+C.sub});
   while(pc<P.prog.length){
+    if(my!==runId) return;                        // LOGから読み直したら、古い進行は止める
     const op=P.prog[pc++]; window.__pc=pc; window.__ch=n;
     if(op.t==='page'){ clearText(); save(); continue; }
-    if(op.t==='line'){ await typeLine(op.text,op.name); await tapPromise(); continue; }
+    if(op.t==='line'){ LOG.push({ch:n,pc:pc-1,name:noname?null:op.name,text:op.text,st:{img:cur,bgm:curBgmName,noname}}); await typeLine(op.text,op.name); if(my!==runId) return; await tapPromise(op.text.length); continue; }
     const a=op.a;
     switch(op.c){
       case 'img': { const [nm,f]=a.split(' '); setImg(nm,f); break; }
       case 'bgm': curBgmName=['stop','fade','cut'].includes(a)?null:a; bgm(a); break;
-      case 'se': se(a); break;
+      case 'se': if(!skipMode) se(a); break;            // SKIP中は効果音を鳴らさない
       case 'wait': locked=true; hint.classList.remove('on'); await sleep(+a); locked=false; break;
       case 'flash': flash(a); break;
       case 'bulge': await bulge(); break;
       case 'ash': ashOn=a!=='off'; break;
       case 'center': layout('center'); break;
       case 'low': layout(''); break;
-      case 'rewrite': locked=true; await sleep(300); await rewrite(a); locked=false; await tapPromise(); break;
+      case 'rewrite': locked=true; await sleep(300); await rewrite(a); locked=false; if(LOG.length) LOG[LOG.length-1].text=a; await tapPromise(a.length); break;
       case 'goto': pc=P.labels[a]; break;
       case 'noname': noname=true; break;
-      case 'choice': pc=P.labels[await choose(a)]; clearText(); break;
+      case 'choice': { const to=await choose(a); if(my!==runId) return; pc=P.labels[to]; clearText(); break; }
       case 'opening': await opening(); break;
       case 'chaptertitle': await chapterTitle(C); break;
-      case 'chapterend': await chapterEnd(C); return runChapter(n+1);
+      case 'chapterend': setSkip(false); await chapterEnd(C); if(my!==runId) return; return runChapter(n+1);
     }
   }
 }
@@ -304,8 +343,9 @@ function choose(spec){
     const box=$('choices'); box.innerHTML=''; locked=true; hint.classList.remove('on');
     const opts=spec.split('|').map(o=>o.split('>'));
     if(AUTO){ locked=false; return res(opts[0][1]); }
+    setSkip(false);                                    // 選択肢ではSKIPを止める
     for(const [label,to] of opts){ const b=document.createElement('button'); b.textContent=label;
-      b.addEventListener('pointerdown',ev=>{ ev.stopPropagation(); box.innerHTML=''; locked=false; res(to); }); box.appendChild(b); }
+      b.addEventListener('pointerdown',ev=>{ ev.stopPropagation(); box.innerHTML=''; locked=false; LOG.push({kind:'pick',text:'▶ '+label}); res(to); }); box.appendChild(b); }
   });
 }
 async function opening(){
@@ -330,11 +370,44 @@ async function toBeContinued(){
   if(!AUTO){ await tapPromise(); location.reload(); }
 }
 
+/* ---------- LOG・AUTO・SKIP・TITLE ---------- */
+function setSkip(on){ skipMode=on; document.querySelector('#bar [data-k=skip]').classList.toggle('act',on); if(on&&waitTap) waitTap(); }
+function setAuto(on){ autoMode=on; document.querySelector('#bar [data-k=auto]').classList.toggle('act',on); if(on&&waitTap&&!typing) waitTap(); }
+function htmlOf(text){ return tokens(text).map(t=>t.blot?'<span class="blot"></span>':(t.cls?'<span class="'+t.cls+'">'+t.ch+'</span>':t.ch.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])))).join(''); }
+function openLog(){
+  setAuto(false); setSkip(false);
+  const L=$('logList'); L.innerHTML='';
+  LOG.forEach((e,i)=>{ const d=document.createElement('div');
+    if(e.kind==='ch'){ d.className='e ch'; d.textContent=e.text; }
+    else if(e.kind==='pick'){ d.className='e pick'; d.textContent=e.text; }
+    else { d.className='e jump'; d.innerHTML=(e.name?'<span class="nm">'+e.name+'</span>':'')+htmlOf(e.text);
+      d.addEventListener('click',()=>jumpTo(i)); }
+    L.appendChild(d); });
+  $('log').classList.add('on'); L.scrollTop=L.scrollHeight;
+}
+function jumpTo(i){
+  const e=LOG[i]; LOG.length=i;                       // その行から先の記録は消して、読み直す
+  $('log').classList.remove('on');
+  runId++; if(typing) typing(); waitTap=null; locked=false; hint.classList.remove('on');
+  $('choices').innerHTML=''; clearText(); layout('');
+  runChapter(e.ch,e.pc,{img:e.st.img,bgm:e.st.bgm,noname:e.st.noname});
+}
+$('logClose').onclick=()=>$('log').classList.remove('on');
+$('cfNo').onclick=()=>$('confirm').classList.remove('on');
+$('cfYes').onclick=()=>{ location.reload(); };
+document.querySelectorAll('#bar button').forEach(b=>b.addEventListener('pointerdown',ev=>{ ev.stopPropagation();
+  const k=b.dataset.k;
+  if(k==='log') openLog();
+  if(k==='auto') setAuto(!autoMode);
+  if(k==='skip') setSkip(!skipMode);
+  if(k==='title'){ setAuto(false); setSkip(false); $('confirm').classList.add('on'); }
+}));
+
 /* ---------- タイトル ---------- */
 function start(fn){
   initAudio(); if(ctx&&ctx.state==='suspended') ctx.resume();
   for(const k of Object.keys(TRACK)){ const t=track(k); t.a.play().then(()=>{ if(curBgm!==t) t.a.pause(); }).catch(()=>{}); }
-  $('title').classList.add('hide');
+  $('title').classList.add('hide'); $('bar').classList.add('on');
   try{ document.documentElement.requestFullscreen?.().catch(()=>{}); screen.orientation?.lock?.('landscape').catch(()=>{}); }catch(e){}
   setTimeout(fn,1200);
 }
