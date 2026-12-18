@@ -40,6 +40,11 @@ body{font-family:"DSSerif","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--
 .nm{display:block;font-size:.66em;letter-spacing:.3em;color:var(--dim);line-height:1.5;margin-top:.3em}
 .ch{opacity:0;animation:fin .22s forwards}
 .c-blue{color:var(--blue)} .c-red{color:var(--red)} .c-white{color:var(--white)} .c-purple{color:var(--purple);font-size:1.25em}
+.c-dim{color:#8e887f}
+ruby rt{font-size:.42em;letter-spacing:0;color:#8e887f}
+/* 笑いが画面を埋める（第五章） */
+#flood{position:absolute;inset:0;z-index:7;padding:4vh 4vw;font-size:clamp(18px,4vw,30px);line-height:1.45;letter-spacing:.02em;word-break:break-all;overflow:hidden;pointer-events:none;display:none}
+#flood.on{display:block}
 .blot{display:inline-block;width:2.1em;height:.95em;vertical-align:-.12em;margin:0 .08em;border-radius:45% 55% 50% 40%;
   background:radial-gradient(ellipse at 40% 45%,#000 45%,rgba(0,0,0,.85) 62%,rgba(0,0,0,0) 78%);filter:blur(.6px);
   box-shadow:0 0 6px 2px rgba(0,0,0,.6)}
@@ -100,6 +105,7 @@ body{font-family:"DSSerif","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--
   <div id="log"><header><span>LOG <small>行を選ぶと、そこから読み直せます</small></span><button id="logClose">とじる</button></header><div id="logList"></div></div>
   <div id="confirm"><div><p>タイトルに戻りますか？<br><small>「つづきから」で、少し前の場面から再開できます</small></p><button id="cfYes">もどる</button><button id="cfNo">やめる</button></div></div>
   <div id="flash"></div>
+  <div id="flood"></div>
   <div class="card hide" id="chap"><div><h1 id="chapA"></h1><h2 id="chapB"></h2></div></div>
   <div class="card" id="title"><div>
     <h1>DIRT AND SMOKE</h1><h2>姉 妹 編</h2>
@@ -114,6 +120,7 @@ body{font-family:"DSSerif","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--
 <script src="chapters/ch2.js"></script>
 <script src="chapters/ch3.js"></script>
 <script src="chapters/ch4.js"></script>
+<script src="chapters/ch5.js"></script>
 <!-- 章を書いたら、ここに1行ずつ足す -->
 <script>
 (()=>{
@@ -143,26 +150,36 @@ function parse(src){
   return {prog,labels};
 }
 const COLORS={'青':'c-blue','赤':'c-red','白':'c-white','紫':'c-purple'};
+// 行の頭に {r}赤 {b}青 {m}一文字ずつ赤と青 {x}でたらめに赤と青 {w}白 {n}薄い灰 をつけると、行全体に色がつく（第五章のイタイだけで使う）
+const LINECOL={r:'c-red',b:'c-blue',w:'c-white',n:'c-dim'};
 function tokens(text){
-  const out=[]; const re=/私《(青|赤|白|紫)》|■■/g; let i=0,m;
+  let mode=null; const pm=text.match(/^\{([rbmxwn])\}/); if(pm){ mode=pm[1]; text=text.slice(3); }
+  const out=[]; const re=/私《(青|赤|白|紫)》|■■|《r:(.+?):(.+?)》/g; let i=0,m;
   while((m=re.exec(text))){ for(const ch of text.slice(i,m.index)) out.push({ch});
-    if(m[0]==='■■') out.push({blot:true}); else out.push({ch:'私',cls:COLORS[m[1]]}); i=re.lastIndex; }
-  for(const ch of text.slice(i)) out.push({ch}); return out;
+    if(m[0]==='■■') out.push({blot:true}); else if(m[2]) out.push({ch:m[2],rt:m[3]}); else out.push({ch:'私',cls:COLORS[m[1]]}); i=re.lastIndex; }
+  for(const ch of text.slice(i)) out.push({ch});
+  if(mode){ let k=0; for(const t of out){ if(t.blot||t.cls) continue;
+    t.cls = mode==='m' ? (k%2?'c-blue':'c-red') : mode==='x' ? (Math.random()<.5?'c-red':'c-blue') : LINECOL[mode]; k++; } }
+  return out;
 }
 
 /* ---------- 文字 ---------- */
 const win=$('win'), hint=$('hint');
-let typing=null, noname=false;
+let typing=null, noname=false, typeSpeed=40, autoLine=0;   // autoLine：0以外なら、その時間でタップを待たずに次へ
 function clearText(){ win.innerHTML=''; }
 function layout(mode){ win.className=mode||''; }
-function addTok(body,t){ const s=document.createElement('span'); if(t.blot){ s.className='blot ch'; } else { s.className='ch'+(t.cls?' '+t.cls:''); s.textContent=t.ch; } body.appendChild(s); }
+function addTok(body,t){ const s=document.createElement('span');
+  if(t.blot){ s.className='blot ch'; }
+  else if(t.rt){ s.className='ch'+(t.cls?' '+t.cls:''); const rb=document.createElement('ruby'); rb.textContent=t.ch; const rt=document.createElement('rt'); rt.textContent=t.rt; rb.appendChild(rt); s.appendChild(rb); }
+  else { s.className='ch'+(t.cls?' '+t.cls:''); s.textContent=t.ch; }
+  body.appendChild(s); }
 function typeLine(text,name){
   const div=document.createElement('div'); div.className='line';
   if(name&&!noname){ const n=document.createElement('span'); n.className='nm'; n.textContent=name; div.appendChild(n); }
   const body=document.createElement('span'); div.appendChild(body); win.appendChild(div);
   const toks=tokens(text);
   return new Promise(res=>{
-    let k=0; const speed=(FAST||skipMode)?0:40;
+    let k=0; const speed=(FAST||skipMode)?0:typeSpeed;
     const finish=()=>{ while(k<toks.length) addTok(body,toks[k++]); clearInterval(iv); typing=null; res(div); };
     typing=finish; const iv=setInterval(()=>{ if(k<toks.length) addTok(body,toks[k++]); else finish(); },speed||1);
     if(!speed) finish();
@@ -248,6 +265,7 @@ function bgm(cmd){
   const t=track(nm); if(curBgm===t&&!off) return;
   if(curBgm&&curBgm!==t){ const o=curBgm; vol(o,0,1); setTimeout(()=>{ if(curBgm!==o) o.a.pause(); },1100); }
   curBgm=t; if(off) t.a.currentTime=+off; else if(!t.a.loop||t.def.loopEnd) t.a.currentTime=0;
+  t.a.playbackRate=1;                          // 速さは毎回もとに戻す（第五章で落とすため）
   t.a.play().catch(()=>{}); vol(t,t.def.vol,1.5);
   return t;
 }
@@ -305,7 +323,7 @@ function save(){ store.set(SAVE,{ch:chNo,pc,img:cur,bgm:curBgmName,noname}); }
 function openedMax(){ return store.get(OPEN)||1; }
 
 async function runChapter(n,startPc=0,state=null){
-  const my=++runId;
+  const my=++runId; typeSpeed=40; autoLine=0;
   chNo=n; const C=CH[n]; if(!C){ await toBeContinued(); return; }
   P=parse(C.script); pc=startPc; noname=state?!!state.noname:false;
   store.set(OPEN,Math.max(openedMax(),n));
@@ -316,7 +334,7 @@ async function runChapter(n,startPc=0,state=null){
     if(my!==runId) return;                        // LOGから読み直したら、古い進行は止める
     const op=P.prog[pc++]; window.__pc=pc; window.__ch=n;
     if(op.t==='page'){ clearText(); save(); continue; }
-    if(op.t==='line'){ LOG.push({ch:n,pc:pc-1,name:noname?null:op.name,text:op.text,st:{img:cur,bgm:curBgmName,noname}}); await typeLine(op.text,op.name); if(my!==runId) return; await tapPromise(op.text.length); continue; }
+    if(op.t==='line'){ LOG.push({ch:n,pc:pc-1,name:noname?null:op.name,text:op.text,st:{img:cur,bgm:curBgmName,noname}}); await typeLine(op.text,op.name); if(my!==runId) return; if(autoLine){ locked=true; await sleep(autoLine); locked=false; } else await tapPromise(op.text.length); continue; }
     const a=op.a;
     switch(op.c){
       case 'img': { const [nm,f]=a.split(' '); setImg(nm,f); break; }
@@ -331,6 +349,11 @@ async function runChapter(n,startPc=0,state=null){
       case 'rewrite': locked=true; await sleep(300); await rewrite(a); locked=false; if(LOG.length) LOG[LOG.length-1].text=a; await tapPromise(a.length); break;
       case 'goto': pc=P.labels[a]; break;
       case 'noname': noname=true; break;
+      case 'typespeed': typeSpeed=a==='reset'?40:+a; break;
+      case 'autoline': autoLine=a==='off'?0:+a; break;
+      case 'ghost': { const [g,ms]=a.split(' '); await ghost(g,+ms||70); break; }
+      case 'flood': await flood(+a||700); break;
+      case 'rate': if(curBgm){ const el=curBgm.a; try{ el.preservesPitch=false; el.webkitPreservesPitch=false; }catch(e){} el.playbackRate=+a; } break;
       case 'choice': { const to=await choose(a); if(my!==runId) return; pc=P.labels[to]; clearText(); break; }
       case 'opening': await opening(); break;
       case 'chaptertitle': await chapterTitle(C); break;
@@ -368,6 +391,21 @@ async function chapterEnd(C){
 async function toBeContinued(){
   layout('center'); clearText(); await typeLine('（つづく）'); document.title='END';
   if(!AUTO){ await tapPromise(); location.reload(); }
+}
+
+/* ---------- 第五章の演出：一瞬化ける文字、画面を埋める笑い ---------- */
+async function ghost(text,ms){
+  const last=win.lastElementChild; if(!last) return; const body=last.querySelector('span:last-child'); if(!body) return;
+  const keep=body.innerHTML; body.innerHTML=''; for(const t of tokens(text)) addTok(body,t);
+  await new Promise(r=>setTimeout(r,ms)); body.innerHTML=keep;
+}
+async function flood(n){
+  if(skipMode) return;
+  const f=$('flood'); f.innerHTML=''; f.classList.add('on');
+  let i=0;
+  while(i<n){ const k=Math.min(6,n-i); for(let j=0;j<k;j++){ const s=document.createElement('span'); s.className=Math.random()<.5?'c-red':'c-blue'; s.textContent=(i+j)%6===0?'あ':'は'; f.appendChild(s); }
+    i+=k; await new Promise(r=>setTimeout(r,FAST?1:Math.max(8,60-i/8))); }
+  await new Promise(r=>setTimeout(r,FAST?1:300)); f.classList.remove('on'); f.innerHTML='';
 }
 
 /* ---------- LOG・AUTO・SKIP・TITLE ---------- */
