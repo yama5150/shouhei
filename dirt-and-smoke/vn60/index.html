@@ -79,6 +79,15 @@ ruby rt{font-size:.42em;letter-spacing:0;color:#8e887f}
 #chapArt{display:block;max-height:46vh;max-width:70vw;margin:0 auto 20px;box-shadow:0 0 30px rgba(0,0,0,.9);opacity:0;transform:scale(.97);transition:opacity 1.6s,transform 3s}
 #chap:not(.hide) #chapArt{opacity:1;transform:scale(1)}
 @media (orientation:landscape){ #chapArt{max-height:52vh} }
+#title .note{pointer-events:none}
+#title > div{max-height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 0}
+#chaplist button{font-size:12.5px;margin:4px auto;padding:5px 16px;letter-spacing:.25em}
+@media (orientation:landscape) and (max-height:500px){
+  #title h2{margin:8px 0 14px .5em}
+  #title button{margin:4px auto;padding:5px 16px}
+  #chaplist{columns:2;column-gap:8px}
+  #chaplist button{font-size:11.5px;margin:2px auto}
+}
 #chaplist{display:none}
 /* 操作ボタン（CRCと同じ LOG・AUTO・SKIP・TITLE） */
 #bar{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:12;display:flex;gap:4px;opacity:0;pointer-events:none;transition:opacity .6s}
@@ -313,6 +322,7 @@ function se(name){ if(!ctx||!SE[name]) return; if(name==='wind'||name==='clock')
 let chNo=1, P=null, pc=0, locked=false, waitTap=null, curBgmName=null, runId=0;
 const LOG=[];   // 読んだ行の記録（LOGで見る・その行から読み直す）
 const SAVE='ds60_save', CLEAR='ds60_cleared', OPEN='ds60_opened';
+const LOCK_CHAPTERS=false;   // 制作中は全部の章を選べる。公開するときに true（たどり着いた章だけ）にするかを決める
 function tapPromise(len=0){
   if(AUTO) return sleep(1);
   if(skipMode) return sleep(40);
@@ -465,7 +475,7 @@ const sv=store.get(SAVE); if(sv&&CH[sv.ch]) $('bCont').disabled=false;
 $('bNew').onclick=()=>start(()=>runChapter(1));
 $('bCont').onclick=()=>{ const s=store.get(SAVE); start(()=>runChapter(s.ch,s.pc,s)); };
 $('bChap').onclick=()=>{ const L=$('chaplist'); L.innerHTML=''; const max=openedMax();
-  for(let i=1;i<=window.CHAPTER_COUNT;i++){ if(!CH[i]) continue; const b=document.createElement('button'); b.textContent=CH[i].title+'　'+CH[i].sub; b.disabled=i>max;
+  for(let i=1;i<=window.CHAPTER_COUNT;i++){ if(!CH[i]) continue; const b=document.createElement('button'); b.textContent=CH[i].title+'　'+CH[i].sub; b.disabled=LOCK_CHAPTERS&&i>max;
     b.onclick=()=>start(()=>runChapter(i)); L.appendChild(b); }
   L.classList.toggle('on'); };
 if(Q.has('ch')) setTimeout(()=>start(()=>runChapter(+Q.get('ch'),+(Q.get('at')||0))),100);   // 検証用
