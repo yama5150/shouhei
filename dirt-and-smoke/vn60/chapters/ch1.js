@@ -22,9 +22,11 @@
 @img mansion sepia
 煙の晴れない街に、ふたりの姉妹が住んでいました。
 
+@img insert_needle sepia
 姉は、針仕事の上手な娘でした。
 ほつれた服も、破れた人形も、姉の手にかかれば、元どおり。
 
+@img mansion sepia
 妹は、眠るのがこわい子でした。
 
 @img bedroom sepia

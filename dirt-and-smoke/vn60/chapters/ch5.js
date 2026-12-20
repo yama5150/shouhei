@@ -30,6 +30,7 @@
 最後の夜だった。
 あの人は、明日、来る。
 
+@img insert_comb
 姉「ひとつ」
 「ふたつ」
 
@@ -92,8 +93,10 @@
 姉「いやじゃないよ」
 姉「ずっと、一緒だよ」
 
-@img bare_hand
+@img insert_gloves_off
 姉が、手袋を外した。
+
+@img bare_hand
 
 初めて見る、姉の素手。
 土と、小さな傷で、荒れていた。
@@ -170,7 +173,7 @@
 
 わたしと、同じ顔だった。
 
-@img needle
+@img insert_needle
 気がつくと、針と糸を持っていた。
 
 胸の真ん中に、まだ閉じていない場所がある。
@@ -337,6 +340,7 @@
 本当の私《白》
 
 @typespeed reset
+@img insert_candle_out
 @se candle
 @wait 3500
 

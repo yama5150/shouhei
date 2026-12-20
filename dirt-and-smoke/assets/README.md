@@ -95,3 +95,17 @@
 | city / ending / ending_new | 灰の街／旧デザインの後ろ姿／新デザインの後ろ姿と赤い月 | PV（ending_new）・博 |
 
 ※ ChatGPT から届いた元の画像（設定資料ボード、zip の原寸 PNG）はリポジトリに入れていない。必要なら総監督の手元か ChatGPT 側から。
+
+## 12/20 ちゃこ新素材（寄りの差し込み）
+| ファイル | 元 | 使う場所 |
+|---|---|---|
+| insert_needle.jpg | DAS_01 | 昔話「針仕事の上手な娘」（セピア）／第五章 最後のひと針 |
+| insert_gloves_off.jpg | DAS_02 | 第五章 姉が手袋を外す |
+| insert_soup.jpg | DAS_04 | 未使用（明るすぎ。第一章 soup はそのまま） |
+| insert_comb.jpg | DAS_05 | 第五章 最後の髪梳き |
+| insert_soot_finger.jpg | DAS_06 | 第三章 煤に「私」をなぞる |
+| insert_heart_empty.jpg | DAS_07 | 第三章 心臓の欄だけ空白 |
+| insert_candle_out.jpg | DAS_08 | 第五章 蝋燭が消える |
+| insert_empty_chair.jpg | DAS_09 | 第二章 夜の空いた椅子（暗く）／終章 |
+
+ゲームに出さない：`drafts/photo_sisters_candidate_draft.jpg`（DAS_03。大人の二人に見え、顔も「削られて」いない）、`drafts/ledger_hakase_alt_draft.jpg`（博士の記録帳。博士は廃止）

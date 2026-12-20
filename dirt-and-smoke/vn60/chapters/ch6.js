@@ -22,6 +22,7 @@
 @ash on
 朝。
 
+@img insert_empty_chair
 足音が、しない。
 数える声も、しない。
 

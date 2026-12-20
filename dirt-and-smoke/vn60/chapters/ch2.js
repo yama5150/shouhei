@@ -381,6 +381,7 @@
 
 @img bedroom dark
 @wait 1200
+@img insert_empty_chair dark
 暗い。
 椅子が、空いている。
 

@@ -100,8 +100,10 @@
 声帯　　（塗りつぶし）
 心臓
 
+@img insert_heart_empty
 心臓の欄だけ、何も書かれていない。
 
+@img record
 左手を見る。
 薬指の、白い帯。
 
@@ -188,6 +190,7 @@
 その熱さの名前は、まだ知らない。
 
 @img soot_drawing
+@img insert_soot_finger
 窓硝子の煤に、指でなぞる。
 帳面で見た、あの形。
 
