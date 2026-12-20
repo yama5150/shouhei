@@ -11,6 +11,10 @@
 | dirt_and_smoke_unplugged.mp3 | 主題歌のインスト 3:48。子守唄として使う | PV・デモ・博 |
 | liar_remastered.mp3 | 淡々としたピアノ 3:54 | 博 |
 | obscure.mp3 | 3:18。CRCでもよく流れる曲 | 博 |
+| music_box_last_waltz.mp3 | The Music Box's Last Waltz 2:52。オルゴールのワルツ（12/20） | 60分版 第二・三・五章の髪梳き |
+| music_box_slows.mp3 | The Music Box Slows 1:56。壊れたオルゴール（12/20） | 60分版 第四章の墓地 |
+| victorian_wind.m4a | Victorian Wind 3:00。灰の工業都市、遠い鐘と風（12/20） | 60分版 第四章の夜の街・終章 |
+| fading_into_silence.mp3 | Fading into Silence 2:32。静かなピアノと弦（12/20） | 60分版 第五章の姉の告白 |
 
 ## 絵 `img/`
 

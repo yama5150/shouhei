@@ -20,6 +20,7 @@
 @chaptertitle
 
 @img comb
+@bgm waltz
 姉「ひとつ」
 「ふたつ」
 
@@ -33,6 +34,7 @@
 「うん」
 
 @se step
+@bgm fade
 @se door
 扉が閉まる。
 
@@ -58,6 +60,7 @@
 どうしてかは、分からない。
 
 @img study
+@bgm obscure_far
 突き当たりの部屋。
 机の上に、厚い帳面が開いたままになっている。
 
@@ -179,6 +182,7 @@
 
 覗き込む。
 
+@bgm cut
 @img mirror_finger
 @wait 1200
 鏡の中の少女が、左手を上げている。

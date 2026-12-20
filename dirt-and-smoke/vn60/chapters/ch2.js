@@ -30,6 +30,7 @@
 @se step
 @se door
 @img comb
+@bgm waltz
 ヴェールの女「起きてた？」
 ヴェールの女「約束、覚えてる？」
 
@@ -197,6 +198,7 @@
 手と、手が、つながった。
 
 @img reading
+@bgm waltz
 夕方。
 
 蝋燭のそばで、姉が古い本を読む。
@@ -265,6 +267,7 @@
 それでも、呼ばれると、嬉しかった。
 
 @img comb
+@bgm waltz
 姉「ひとつ」
 「ふたつ」
 
@@ -280,6 +283,7 @@
 迷わなかった。
 迷う、という言葉を、まだ知らなかった。
 
+@bgm fade
 @img bedroom night
 @se wind
 その夜。

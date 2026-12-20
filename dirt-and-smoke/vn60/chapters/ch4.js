@@ -86,6 +86,7 @@
 扉の開く音。
 
 @img visitor_door
+@bgm obscure
 知らない男の声だった。
 低くて、乾いていて、少しだけ、咳の混じる声。
 
@@ -118,6 +119,7 @@
 審問官「明日、もう一度来る」
 審問官「家の中を、見せてもらう」
 
+@bgm cut
 @se door
 扉が閉まる。
 
@@ -148,7 +150,7 @@
 足は、もう、扉の外にあった。
 
 @img city night
-@se wind
+@bgm wind_city
 灰が、降っていた。
 
 初めての、外。
@@ -168,6 +170,7 @@
 「まっている」
 
 @img graveyard_night
+@bgm slows
 黒い服の背中を、追いかけた。
 
 鉄の門。
@@ -208,6 +211,7 @@
 姉は、知らない誰かに、それを言った。
 
 @img city night
+@bgm wind_city
 走った。
 
 灰の中を、走った。
@@ -222,6 +226,7 @@
 初めて、自分の身体が、怖かった。
 
 @img bedroom dark
+@bgm fade
 @wait 1400
 部屋の隅で、膝を抱えて、待った。
 

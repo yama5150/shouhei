@@ -254,7 +254,11 @@ const TRACK={lullaby:{src:'../assets/audio/dirt_and_smoke_unplugged.mp3',vol:.8,
              obscure:{src:'../assets/audio/obscure.mp3',vol:.8,loop:true},
              obscure_far:{src:'../assets/audio/obscure.mp3',vol:.22,loop:true,far:true},
              title:{src:'../assets/audio/dirt_and_smoke_unplugged.mp3',vol:.55,loopEnd:40},
-             theme:{src:'../assets/audio/dirt_and_smoke_guitar_ballad.mp3',vol:.9}};
+             theme:{src:'../assets/audio/dirt_and_smoke_guitar_ballad.mp3',vol:.9},
+             waltz:{src:'../assets/audio/music_box_last_waltz.mp3',vol:.6,loop:true},     // 髪梳きの朝・姉との日常
+             slows:{src:'../assets/audio/music_box_slows.mp3',vol:.7,loop:true},          // 墓地（壊れたオルゴール）
+             wind_city:{src:'../assets/audio/victorian_wind.m4a',vol:.6,loop:true},       // 灰の街・夜の外
+             fading:{src:'../assets/audio/fading_into_silence.mp3',vol:.6,loop:true}};    // 最後の夜・姉の告白
 function initAudio(){
   if(ctx) return; try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ctx=null; return; }
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
@@ -290,6 +294,7 @@ function bgm(cmd){
   t.a.play().catch(()=>{}); vol(t,t.def.vol,1.5);
   return t;
 }
+window.__bgmNow=()=>curBgm?{曲:decodeURI(curBgm.a.src).split('/').pop(),秒:+curBgm.a.currentTime.toFixed(1),止まってる:curBgm.a.paused}:null;   // 検証用
 /* 効果音（仮：その場で合成している。本番の音が届いたら差し替える） */
 function env(node,t0,a,peak,dec){ const gn=ctx.createGain(); gn.gain.setValueAtTime(0,t0); gn.gain.linearRampToValueAtTime(peak,t0+a); gn.gain.exponentialRampToValueAtTime(.0001,t0+a+dec); node.connect(gn).connect(ctx.destination); return gn; }
 function noise(t0,dur,type,freq,q,peak,a,dec){ const s=ctx.createBufferSource(); s.buffer=noiseBuf; const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q||1; s.connect(f); env(f,t0,a,peak,dec); s.start(t0); s.stop(t0+dur); return f; }
