@@ -208,10 +208,11 @@
 @img mirrorY_base
 部屋に戻ると、鏡がいつもの場所にあった。
 
+@img mirrorY_candle
 覗き込む。
 
 @bgm cut
-@img mirror_finger
+@img mirrorY_ring
 @wait 1200
 鏡の中の少女が、左手を上げている。
 薬指に、糸が一本、通っていた。

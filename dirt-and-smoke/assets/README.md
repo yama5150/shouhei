@@ -113,3 +113,10 @@
 ## 12/21 描き直し2枚
 - insert_soup.jpg：暗い台所版に差し替え（旧は `img_backup/2026-12-21/`）。第一章「匙を握る。」で使用
 - photo_sisters.jpg：少女二人・妹は瞼に描いた目。第三章の本文「大きいほうの子の顔だけ、爪で引っかいたように、白く消えていた」に合わせ、姉の顔をクロが引っかき傷で白く消した加工版。加工前は `drafts/photo_sisters_v2_original.jpg`
+
+## 12/21 ちゃこ handoff v2（3分割zip・34枚）
+- 新規で配置（13枚）：bare_hand, bridge_man, chimney_smoke, door_night, graveyard_night, hands_dirt, hem_mud, kitchen_above, last_stitch, poster, soot_drawing, veil_kneel, visitor_door
+- record_heart：心臓の欄のインクをクロが青く着色（指示書どおり「青いインク」）
+- 鏡の差分7枚（breath, candle, closer, empty, hair, ring, veil）：基準 mirrorY_base に鏡の内側だけ重ねて作成。ring は鏡の中だけ色が抜けている
+- 既存と同じ絵の書き出し直し（ceiling, comb, glove_forehead, reading, soup, veil_* , warm_hands, alternates）は入れ替えなし
+- photo_sisters（別版・暗い写真）は `drafts/photo_sisters_v3_scratched_draft.jpg`。本編は12/21に確定した加工版のまま

@@ -341,8 +341,10 @@
 鏡の中の少女が、近づいてくる。
 こちらは、一歩も動いていないのに。
 
+@img mirrorY_breath
 鏡の面に、息がかかるほど近くで。
 
+@img mirrorY_closer
 @bgm theme@49
 @wait 3500
 鏡の中の少女の唇が、動いた。
