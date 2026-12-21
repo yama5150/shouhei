@@ -109,3 +109,7 @@
 | insert_empty_chair.jpg | DAS_09 | 第二章 夜の空いた椅子（暗く）／終章 |
 
 ゲームに出さない：`drafts/photo_sisters_candidate_draft.jpg`（DAS_03。大人の二人に見え、顔も「削られて」いない）、`drafts/ledger_hakase_alt_draft.jpg`（博士の記録帳。博士は廃止）
+
+## 12/21 描き直し2枚
+- insert_soup.jpg：暗い台所版に差し替え（旧は `img_backup/2026-12-21/`）。第一章「匙を握る。」で使用
+- photo_sisters.jpg：少女二人・妹は瞼に描いた目。第三章の本文「大きいほうの子の顔だけ、爪で引っかいたように、白く消えていた」に合わせ、姉の顔をクロが引っかき傷で白く消した加工版。加工前は `drafts/photo_sisters_v2_original.jpg`
