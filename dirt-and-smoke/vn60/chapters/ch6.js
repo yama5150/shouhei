@@ -248,16 +248,18 @@
 
 @ending
 `,
-// 主題歌（フル尺）に合わせて切り替える。秒は「曲の秒」。
+// 主題歌「Somniphobia」（フル尺 4:50）に合わせて切り替える。秒は「曲の秒」。
 ending:[
-  [0,'img','none'],[6,'img','city'],[18,'img','covered_hall'],[32,'img','veil_chair_night'],
-  [44,'img','mirrorY_base'],[49,'img','mirrorY_smile'],[58,'img','mirrorY_base'],
-  [64,'img','comb'],[78,'img','warm_hands'],[92,'img','reading'],[106,'img','kitchen_above'],
-  [120,'img','soot_drawing'],[134,'img','record'],[148,'img','needle'],[162,'img','gloves'],
-  [178,'img','mirrorY_reach'],[195,'img','veil_chair_night'],[210,'img','bedroom'],
-  [216,'img','mirrorY_base'],[226,'img','mirrorY_smile'],
-  [229.8,'lyric','心の闇が\n本当の私《紫》'],[238,'clear'],
-  [242,'img','ending_new'],
-  [248,'credit','DIRT AND SMOKE\n姉妹編\n\n原作・企画・音楽・ビジュアル　shou.5150\nシナリオ　shou.5150 × Claude'],[261,'clear'],
-  [264,'img','none']
+  [0,'img','none'],[3,'img','city'],[16,'img','covered_hall'],[30,'img','veil_chair_night'],
+  [43,'img','mirrorY_base'],[48,'img','mirrorY_smile'],[58,'img','mirrorY_base'],
+  [64,'img','comb'],[79,'img','warm_hands'],[92,'img','reading'],[106,'img','kitchen_above'],
+  [123,'img','soot_drawing'],[138,'img','record_heart'],[152,'img','last_stitch'],[167,'img','gloves'],
+  [183,'img','mirrorY_reach'],[201,'img','veil_chair_night'],[217,'img','bedroom'],
+  [223,'img','mirrorY_base'],[233,'img','mirrorY_smile'],
+  [237,'lyric','心の闇が\n本当の私《紫》'],[247,'clear'],
+  [251,'img','ending_new'],
+  [255,'credit','DIRT AND SMOKE\n姉妹編\n\n原作・企画・音楽・ビジュアル　shou.5150\nシナリオ　shou.5150 × Claude\n\n主題歌「Somniphobia」'],[274,'clear'],
+  [276,'img','mirrorY_empty'],
+  [282,'lyric','Who is still there after I fall asleep?'],[288.5,'clear'],
+  [289,'img','none']
 ]};

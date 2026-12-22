@@ -254,7 +254,7 @@ const TRACK={lullaby:{src:'../assets/audio/dirt_and_smoke_unplugged.mp3',vol:.8,
              obscure:{src:'../assets/audio/obscure.mp3',vol:.8,loop:true},
              obscure_far:{src:'../assets/audio/obscure.mp3',vol:.22,loop:true,far:true},
              title:{src:'../assets/audio/dirt_and_smoke_unplugged.mp3',vol:.55,loopEnd:40},
-             theme:{src:'../assets/audio/dirt_and_smoke_guitar_ballad.mp3',vol:.9},
+             theme:{src:'../assets/audio/somniphobia.mp3',vol:.9},
              waltz:{src:'../assets/audio/music_box_last_waltz.mp3',vol:.6,loop:true},     // 髪梳きの朝・姉との日常
              slows:{src:'../assets/audio/music_box_slows.mp3',vol:.7,loop:true},          // 墓地（壊れたオルゴール）
              wind_city:{src:'../assets/audio/victorian_wind.m4a',vol:.6,loop:true},       // 灰の街・夜の外
@@ -428,7 +428,7 @@ async function endingSeq(C){
   const cues=(C.ending||[]).slice().sort((a,b)=>a[0]-b[0]);
   const t=bgm('theme'); const a=t&&t.a; const start=performance.now();
   const now=()=>FAST?(performance.now()-start)/1000*60:(a&&a.currentTime>0?a.currentTime:(performance.now()-start)/1000);
-  const dur=()=>FAST?280:((a&&a.duration)||269);
+  const dur=()=>FAST?295:((a&&a.duration)||290);
   let i=0;
   await new Promise(res=>{
     const iv=setInterval(()=>{
