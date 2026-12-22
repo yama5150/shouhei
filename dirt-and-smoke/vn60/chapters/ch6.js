@@ -81,7 +81,7 @@
 
 @se door
 @img visitor_door
-@bgm stop
+@bgm organ
 扉を開けた。
 
 帽子のつば。黒い外套の肩。
@@ -184,7 +184,7 @@
 
 @img city
 灰が、降っていた。
-@bgm wind_city
+@bgm first_light
 
 空の低いところに、赤い月が沈み残っていた。
 

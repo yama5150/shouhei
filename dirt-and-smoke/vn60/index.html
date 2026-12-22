@@ -258,7 +258,9 @@ const TRACK={lullaby:{src:'../assets/audio/dirt_and_smoke_unplugged.mp3',vol:.8,
              waltz:{src:'../assets/audio/music_box_last_waltz.mp3',vol:.6,loop:true},     // 髪梳きの朝・姉との日常
              slows:{src:'../assets/audio/music_box_slows.mp3',vol:.7,loop:true},          // 墓地（壊れたオルゴール）
              wind_city:{src:'../assets/audio/victorian_wind.m4a',vol:.6,loop:true},       // 灰の街・夜の外
-             fading:{src:'../assets/audio/fading_into_silence.mp3',vol:.6,loop:true}};    // 最後の夜・姉の告白
+             fading:{src:'../assets/audio/fading_into_silence.mp3',vol:.6,loop:true},     // 最後の夜・姉の告白
+             organ:{src:'../assets/audio/organists_lament.mp3',vol:.5,loop:true},         // 審問官（教会の者）
+             first_light:{src:'../assets/audio/first_light.mp3',vol:.65,loop:true}};      // 終章 初めての外〜橋の上
 function initAudio(){
   if(ctx) return; try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ctx=null; return; }
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
