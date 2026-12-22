@@ -81,7 +81,7 @@
 
 @se door
 @img visitor_door
-@bgm obscure
+@bgm stop
 扉を開けた。
 
 帽子のつば。黒い外套の肩。

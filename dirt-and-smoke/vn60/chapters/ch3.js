@@ -85,7 +85,7 @@
 どうしてかは、分からない。
 
 @img study
-@bgm obscure_far
+@bgm slows
 突き当たりの部屋。
 机の上に、厚い帳面が開いたままになっている。
 
