@@ -258,7 +258,7 @@ ending:[
   [223,'img','mirrorY_base'],[233,'img','mirrorY_smile'],
   [237,'lyric','心の闇が\n本当の私《紫》'],[247,'clear'],
   [251,'img','ending_new'],
-  [255,'credit','DIRT AND SMOKE\n姉妹編\n\n原作・企画・音楽・ビジュアル　shou.5150\nシナリオ　shou.5150 × Claude\n\n主題歌「Somniphobia」'],[274,'clear'],
+  [255,'credit','DIRT AND SMOKE\n\n原作・企画・音楽　shou.5150\nビジュアル　shou.5150 × ChatGPT（ちゃこ）\nシナリオ　shou.5150 × Claude\n\n主題歌「Somniphobia」'],[274,'clear'],
   [276,'img','mirrorY_empty'],
   [282,'lyric','Who is still there after I fall asleep?'],[288.5,'clear'],
   [289,'img','none']
