@@ -86,7 +86,7 @@
 扉の開く音。
 
 @img visitor_door
-@bgm organ
+@bgm stop
 知らない男の声だった。
 低くて、乾いていて、少しだけ、咳の混じる声。
 @se cough

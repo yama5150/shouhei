@@ -259,7 +259,7 @@ const TRACK={lullaby:{src:'../assets/audio/dirt_and_smoke_unplugged.mp3',vol:.8,
              slows:{src:'../assets/audio/music_box_slows.mp3',vol:.7,loop:true},          // 墓地（壊れたオルゴール）
              wind_city:{src:'../assets/audio/victorian_wind.m4a',vol:.6,loop:true},       // 灰の街・夜の外
              fading:{src:'../assets/audio/fading_into_silence.mp3',vol:.6,loop:true},     // 最後の夜・姉の告白
-             organ:{src:'../assets/audio/organists_lament.mp3',vol:.32,loop:true,far:true}, // 審問官（教会の者）。壁の向こうの遠いオルガン
+             organ:{src:'../assets/audio/organists_lament.mp3',vol:.35,loop:true},        // 第三章 姉の帳面の部屋
              first_light:{src:'../assets/audio/first_light.mp3',vol:.65,loop:true}};      // 終章 初めての外〜橋の上
 function initAudio(){
   if(ctx) return; try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ctx=null; return; }
