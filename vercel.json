@@ -39,6 +39,11 @@
       "source": "/rize",
       "destination": "/hamster.html",
       "permanent": false
+    },
+    {
+      "source": "/dirt",
+      "destination": "/dirt-and-smoke/vn60/index.html",
+      "permanent": false
     }
   ],
   "headers": [

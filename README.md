@@ -8,6 +8,7 @@
 | リゼ丸のプチプチ冒険🟢島(ハムスターゲーム) | `hamster.html` |
 | Cyber Rose Crimson | `crc/index.html` |
 | CRC 紹介LP(拡散用) | `crc/lp/index.html` |
+| DIRT AND SMOKE（PV・ビジュアルノベル制作中） | `dirt-and-smoke/`（入口は `dirt-and-smoke/README.md`） |
 
 ## 配信方法
 
