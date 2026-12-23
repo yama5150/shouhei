@@ -44,6 +44,11 @@
       "source": "/dirt",
       "destination": "/dirt-and-smoke/vn60/index.html",
       "permanent": false
+    },
+    {
+      "source": "/somniphobia",
+      "destination": "/dirt-and-smoke/somniphobia/index.html",
+      "permanent": false
     }
   ],
   "headers": [
