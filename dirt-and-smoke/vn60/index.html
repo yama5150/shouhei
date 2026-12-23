@@ -330,7 +330,7 @@ function se(name){ if(!ctx||!SE[name]) return; if(name==='wind'||name==='clock')
 let chNo=1, P=null, pc=0, locked=false, waitTap=null, curBgmName=null, runId=0;
 const LOG=[];   // 読んだ行の記録（LOGで見る・その行から読み直す）
 const SAVE='ds60_save', CLEAR='ds60_cleared', OPEN='ds60_opened';
-const LOCK_CHAPTERS=false;   // 制作中は全部の章を選べる。公開するときに true（たどり着いた章だけ）にするかを決める
+const LOCK_CHAPTERS=!/[?&]all\b/.test(location.search);   // 公開版はたどり着いた章だけ選べる（12/23 決定）。確認用に ?all を付けると全部の章を選べる
 function tapPromise(len=0){
   if(AUTO) return sleep(1);
   if(skipMode) return sleep(40);
