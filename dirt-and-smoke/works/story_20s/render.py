@@ -31,6 +31,19 @@ def img(n):
     if n not in IM:
         d='assets/drafts' if n=='veil_face_story' else 'assets/img'
         a,M=candle(n,np.asarray(Image.open(f'{R}/{d}/{n}.jpg').convert('RGB'),np.float32))
+        if n=='veil_face_story':       # 姉の目元は影に沈める（ゲーム本編まで顔は見せない）
+            yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]].astype(np.float32)
+            X0,Y0=xx-1015,yy-215; X1=X0*.97+Y0*.22; Y1=Y0*.97-X0*.22          # 顔の傾きに合わせた楕円
+            d=np.sqrt((X1/190)**2+(Y1/205)**2)
+            v=np.clip((d-.35)/1.0,0,1); v=v*v*(3-2*v)                              # 1で元のまま、0で影
+            bl=np.asarray(Image.fromarray(a.astype(np.uint8)).filter(ImageFilter.GaussianBlur(38)),np.float32)
+            tx=a[0:470,590:850]; pic=Image.fromarray(tx.astype(np.uint8)).resize((640,640),Image.BICUBIC)   # 左側のヴェールの布目
+            pic=pic.filter(ImageFilter.GaussianBlur(.8)); cl=np.zeros_like(a); cl[0:560,700:1340]=np.asarray(pic,np.float32)[60:620]
+            hide=np.clip(1-(d-.86)/.22,0,1)                                         # 目鼻の形を消す範囲
+            hide=hide*hide*(3-2*hide)
+            base=a*(1-hide[...,None])+(bl*.30+cl*1.0)*hide[...,None]
+            top=.55+.45*np.clip((yy-120)/260,0,1); near=np.clip(1-(np.abs(xx-1000)-330)/120,0,1)
+            a=np.clip(base*(.45+.55*v)[...,None]*(1-near*(1-top))[...,None],0,255)
         IM[n]=Image.fromarray(a.astype(np.uint8)); IM[n+'#']=Image.fromarray((M*255).astype(np.uint8))
     return IM[n]
 def crop(n,cx,cy,w,fl=0.0):        # 中心と幅（元画像px）→ 縦長フレーム。fl=火のゆらぎ
