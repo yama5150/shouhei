@@ -14,12 +14,31 @@ def font(sz):
         f=TTFont(R+'/assets/font/NotoSerifJP-400.woff2'); f.flavor=None; f.save(FONT)
     return ImageFont.truetype(FONT,sz)
 IM={}
+NOCOLOR=('visitor_door','ending_new','mirrorY_closer','insert_soup','comb')
+def candle(n,a):                   # 白黒にして、蝋燭（ランタン）の火の色だけ残す
+    r,g,b=a[...,0],a[...,1],a[...,2]; l=a@np.array([.3,.59,.11],np.float32)
+    l=255*np.clip(l/255,0,1)**.95; l=l+18*np.sin((l/255-.5)*2*math.pi)*.5   # 少しだけ硬く
+    M=np.zeros(l.shape,np.float32)
+    if n not in NOCOLOR:
+        q=(r>205)&(g>120)&(r-b>70)&(g-b>12)
+        if n=='veil_face_story': q=(r>185)&(r-b>38); q[:,300:]=False
+        if n=='eyes': q|=(r>120)&(r-b>45)&(np.hypot(np.arange(a.shape[1])[None]-1335,np.arange(a.shape[0])[:,None]-335)<70)
+        sd=Image.fromarray(q.astype(np.uint8)*255).filter(ImageFilter.MedianFilter(3))
+        for rad,k in [(6,3),(24,3.2),(70,3)]: M=np.maximum(M,np.clip(np.asarray(sd.filter(ImageFilter.GaussianBlur(rad)),np.float32)/255*k,0,1))
+        M*=np.clip((r-b-14)/40,0,1)
+    l=l[...,None]; return np.clip(l+(a-l)*M[...,None]*1.25,0,255),M
 def img(n):
-    if n not in IM: IM[n]=Image.open(f'{R}/assets/img/{n}.jpg').convert('RGB')
+    if n not in IM:
+        d='assets/drafts' if n=='veil_face_story' else 'assets/img'
+        a,M=candle(n,np.asarray(Image.open(f'{R}/{d}/{n}.jpg').convert('RGB'),np.float32))
+        IM[n]=Image.fromarray(a.astype(np.uint8)); IM[n+'#']=Image.fromarray((M*255).astype(np.uint8))
     return IM[n]
-def crop(n,cx,cy,w):               # 中心と幅（元画像px）→ 縦長フレーム
-    h=w*H/W; a=img(n); x=min(max(cx-w/2,0),a.width-w); y=min(max(cy-h/2,0),a.height-h)
-    return np.asarray(a.resize((W,H),Image.BICUBIC,box=(x,y,x+w,y+h)),np.float32)
+def crop(n,cx,cy,w,fl=0.0):        # 中心と幅（元画像px）→ 縦長フレーム。fl=火のゆらぎ
+    h=w*H/W; a=img(n); x=min(max(cx-w/2,0),a.width-w); y=min(max(cy-h/2,0),a.height-h); bx=(x,y,x+w,y+h)
+    f=np.asarray(a.resize((W,H),Image.BICUBIC,box=bx),np.float32)
+    if fl: f=f*(1+fl*np.asarray(IM[n+'#'].resize((W,H),Image.BILINEAR,box=bx),np.float32)[...,None]/255)
+    return f
+def flick(t): return .10+.13*math.sin(t*23)*math.sin(t*9.7+1)+.07*math.sin(t*41)
 def ss(a,b,t):
     x=min(max((t-a)/(b-a),0),1); return x*x*(3-2*x)
 Y,X=np.mgrid[0:H,0:W].astype(np.float32); U=(X-W/2)/(W/2); V=(Y-H*.46)/(H/2)
@@ -39,17 +58,17 @@ def text(lines):                   # [(文字,大きさ,y,字間)] → 透明度
             for c in s: d.text((x,y),c,font=f,fill=255); x+=d.textlength(c,font=f)+sp
         sh=m.filter(ImageFilter.GaussianBlur(16)); TX[k]=(np.asarray(m,np.float32)[...,None]/255,np.clip(np.asarray(sh,np.float32)[...,None]/255*2.2,0,.85))
     return TX[k]
-INK=np.array([232,224,210],np.float32)
+INK=np.array([232,232,232],np.float32)
 def put(f,lines,a,col=INK):
     if a<=0: return f
     m,s=text(lines); f=f*(1-s*a); return f*(1-m*a)+col*m*a
 L1=[('Who is still there',80,1310,3)]; L2=[('after I fall asleep?',80,1436,3)]
 # 曲の音（0.4秒おき）に合わせたカット：(始まり, 絵, 中心x, 中心y, 幅, 寄る速さ)
 CUTS=[(0,'eyes',1275,370,440,34),(.45,'ending_new',800,470,520,40),(.87,'mouth',960,420,500,40),(1.28,'veil_door',1010,470,525,40),(1.72,'needle',480,470,500,40),
- (2.33,'mirrorY_base',1206,470,529,9),
- (4.41,'comb',1010,470,529,14),(5.20,'veil_hair',820,470,529,14),(6.00,'photo_sisters',845,400,330,34),(6.80,'veil_chair_night',1290,440,500,16),
+ (2.33,'mirrorY_base',1206,470,529,9),(3.63,'veil_chair_night',1035,470,529,4),
+ (4.41,'comb',1010,470,529,14),(5.20,'veil_face_story',1000,430,500,24),(6.80,'photo_sisters',845,400,330,34),
  (7.62,'mirrorY_smile',1206,430,470,16),
- (8.43,'soot_drawing',790,470,500,22),(8.82,'hands_dirt',560,430,500,22),(9.23,'graveyard_night',560,470,529,22),(9.65,'veil_kneel',620,470,529,22),(10.07,'visitor_door',1160,470,529,22),
+ (8.43,'insert_soup',800,560,500,26),(8.82,'hands_dirt',560,430,500,22),(9.23,'graveyard_night',560,470,529,22),(9.65,'veil_kneel',955,470,529,22),(10.07,'visitor_door',1160,470,529,22),(10.28,'soot_drawing',790,470,500,22),
  (10.51,'mirrorY_empty',1206,470,529,10)]
 WORDS=[(6.00,'Who',0),(6.41,'is',0),(6.80,'still',0),(7.21,'there',0),(8.43,'after',1),(8.82,'I',1),(9.23,'fall',1),(9.65,'asleep?',1)]
 def words(f,t,a):                  # 音ひとつに言葉ひとつ
@@ -81,42 +100,50 @@ def face(t):
     return crop('mirrorY_closer',1204+j*math.sin(k*61),452+j*math.cos(k*47),w)
 INS=[(13.0,'photo_sisters',848,372,150),(13.47,'eyes_red',330,330,360),(14.0,'last_stitch',1180,420,330)]   # 顔の合間に一瞬
 AFTER=None
-def after():                       # 目を閉じても残っている顔（冷たい色の残像）
+def after():                       # 目を閉じても残っている顔（残像）
     global AFTER
     if AFTER is None:
         a=face(14.3); g=a.mean(2); g=np.clip((g-g.min())/(np.percentile(g,99)-g.min()),0,1)
         n=Image.fromarray((g**1.25*255*np.clip(1.35-(U*U*1.5+((Y-H*.46)/(H*.40))**2),0,1)).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9))
-        AFTER=np.asarray(n,np.float32)[...,None]/255*np.array([112,150,176],np.float32)
+        AFTER=np.asarray(n,np.float32)[...,None]/255*np.array([158,158,158],np.float32)
     return AFTER
-def poster():
+def poster():                      # キービジュアル全面。蝋燭の火だけ別に持つ
     if 'P' not in TX:
-        a=img('keyvisual_poster'); h=a.height; w=h*W/H; TX['P']=np.asarray(a.resize((W,H),Image.BICUBIC,box=((a.width-w)/2,0,(a.width+w)/2,h)),np.float32)*(1-.93*np.clip((Y-H*.42)/(H*.24),0,1))[...,None]
+        a=img('keyvisual_poster'); h=round(a.height*W/a.width); y0=120
+        def lay(im,mode):
+            c=Image.new(mode,(W,H)); c.paste(im.resize((W,h),Image.LANCZOS),(0,y0)); return np.asarray(c,np.float32)
+        e=(np.clip((Y-y0)/60,0,1)*np.clip((y0+h-Y)/90,0,1))[...,None]
+        TX['P']=(lay(a,'RGB')*e,lay(IM['keyvisual_poster#'],'L')[...,None]/255*e)
     return TX['P']
 def frame(i):
     t=i/FPS
     if t<SLAM-.02:
-        c=[c for c in CUTS if c[0]<=t+1e-6][-1]
-        f=crop(c[1],c[2],c[3],c[4]-c[5]*(t-c[0]))
-        if c[1] in('soot_drawing','photo_sisters'): f=f*.85
+        c=[c for c in CUTS if c[0]<=t+1e-6][-1]; k=t-c[0]; x=c[2]
+        if c[1]=='veil_face_story': x=265+(1000-265)*ss(.12,.75,k)       # 蝋燭から、姉の顔へ
+        f=crop(c[1],x,c[3],c[4]-c[5]*k,flick(t))
+        if c[1]=='photo_sisters': f=f*.8
+        if c[1]=='veil_face_story': f=f*1.3
+        if c[1] in('insert_soup','needle'): f=f*1.5
     elif t<14.3:
         f=face(t)*1.12
         for a,n,x,y,w in INS:
-            if a<=t<a+.1: f=crop(n,x,y,w)*(.78 if n=='photo_sisters' else 1)
-    else: f=after()*(.95*math.exp(-(t-14.3)*.5))*(1-ss(16.8,17.4,t))
+            if a<=t<a+.1: f=crop(n,x,y,w)*(.72 if n=='photo_sisters' else 1)
+    else: f=after()*(.95*math.exp(-(t-14.3)*.5))*(1-ss(15.95,16.4,t))
     if t<14.3: f=f*VIG[...,None]
     if t<SLAM-.02:
         o=lids(opening(t)); f=f*(o if np.isscalar(o) else o[...,None])
         f=words(f,t,1-ss(11.95,12.25,t))
     elif t>=14.3:
         e=1-ss(19.5,19.95,t)
-        f=put(f,[L1[0],L2[0]],ss(14.5,15.0,t)*(1-ss(16.6,17.1,t)))
-        k=ss(17.31,18.0,t)*e
+        f=put(f,[L1[0],L2[0]],ss(14.45,14.9,t)*(1-ss(15.8,16.3,t)))
+        k=ss(16.42,16.9,t)*e
         if k>0:
-            f=f+poster()*.8*k
-            f=put(f,[('DIRT AND SMOKE',80,1190,14)],k)
-            f=put(f,[('主題歌「Somniphobia」',42,1322,5)],ss(17.7,18.3,t)*e*.85)
-            f=put(f,[('shou.5150',36,1400,5)],ss(17.7,18.3,t)*e*.7)
-    f=f+NOISE[i*5%6]*(3.2+f.mean()/30)
+            P,M=poster(); dim=1-.80*ss(17.31,17.9,t)      # タイトルで絵は沈み、蝋燭だけ燃え残る
+            f=f+P*(dim*(1-M)+M*(1+flick(t)))*k
+            f=put(f,[('DIRT AND SMOKE',86,820,14)],ss(17.44,18.0,t)*e)
+            f=put(f,[('主題歌「Somniphobia」',44,962,5)],ss(17.7,18.3,t)*e*.9)
+            f=put(f,[('shou.5150',38,1046,5)],ss(17.7,18.3,t)*e*.8)
+    f=f+NOISE[i*5%6]*(3.2+min(f.mean(),90)/30)
     return np.clip(f,0,255).astype(np.uint8)
 def fb(i): return frame(i).tobytes()
 if __name__=='__main__':
