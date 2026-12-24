@@ -44,15 +44,42 @@ def put(f,lines,a,col=INK):
     if a<=0: return f
     m,s=text(lines); f=f*(1-s*a); return f*(1-m*a)+col*m*a
 L1=[('Who is still there',80,1310,3)]; L2=[('after I fall asleep?',80,1436,3)]
-def opening(t):                    # まばたき
-    o=1.0
-    for close,shut,op,wide in [(2.05,2.33,2.75,3.5),(5.25,5.55,5.80,6.25),(8.45,8.72,9.05,9.6)]:
-        if close<=t<wide: o=min(o,1-ss(close,shut,t) if t<shut else (0 if t<op else ss(op,wide,t)))
-    if t>=10.6: o=min(o,1-.45*ss(10.6,11.1,t)+.25*ss(11.1,11.4,t)-.8*ss(11.4,12.1,t))
-    return max(o,0)
+# 曲の音（0.4秒おき）に合わせたカット：(始まり, 絵, 中心x, 中心y, 幅, 寄る速さ)
+CUTS=[(0,'eyes',1275,370,440,34),(.45,'ending_new',800,470,520,40),(.87,'mouth',960,420,500,40),(1.28,'veil_door',1010,470,525,40),(1.72,'needle',480,470,500,40),
+ (2.33,'mirrorY_base',1206,470,529,9),
+ (4.41,'comb',1010,470,529,14),(5.20,'veil_hair',820,470,529,14),(6.00,'photo_sisters',845,400,330,34),(6.80,'veil_chair_night',1290,440,500,16),
+ (7.62,'mirrorY_smile',1206,430,470,16),
+ (8.43,'soot_drawing',790,470,500,22),(8.82,'hands_dirt',560,430,500,22),(9.23,'graveyard_night',560,470,529,22),(9.65,'veil_kneel',620,470,529,22),(10.07,'visitor_door',1160,470,529,22),
+ (10.51,'mirrorY_empty',1206,470,529,10)]
+WORDS=[(6.00,'Who',0),(6.41,'is',0),(6.80,'still',0),(7.21,'there',0),(8.43,'after',1),(8.82,'I',1),(9.23,'fall',1),(9.65,'asleep?',1)]
+def words(f,t,a):                  # 音ひとつに言葉ひとつ
+    for row,(line,sz,y,sp) in enumerate([L1[0],L2[0]]):
+        k=('w',row)
+        if k not in TX:
+            ft=font(sz); d=ImageDraw.Draw(Image.new('L',(1,1))); x=(W-(sum(d.textlength(c,font=ft)+sp for c in line)-sp))/2; TX[k]=[]
+            for w in line.split(' '):
+                m=Image.new('L',(W,H),0); dd=ImageDraw.Draw(m)
+                for c in w: dd.text((x,y),c,font=ft,fill=255); x+=d.textlength(c,font=ft)+sp
+                x+=d.textlength(' ',font=ft)+sp
+                TX[k].append((np.asarray(m,np.float32)[...,None]/255,np.clip(np.asarray(m.filter(ImageFilter.GaussianBlur(18)),np.float32)[...,None]/255*2.6,0,.88)))
+        ts=[q[0] for q in WORDS if q[2]==row]
+        for t0,(m,sh) in zip(ts,TX[k]):
+            v=ss(t0-.02,t0+.12,t)*a
+            if v>0: f=f*(1-sh*v); f=f*(1-m*v)+INK*m*v
+    return f
+def opening(t):
+    if t<2.10: return 1.0
+    if t<2.33: return 1-ss(2.10,2.31,t)
+    if t<3.3: return ss(2.45,3.2,t)
+    for c in (7.62,10.51):         # まばたき
+        if c-.2<=t<c: return 1-ss(c-.2,c-.03,t)
+        if c<=t<c+.32: return ss(c+.02,c+.32,t)
+    if t>=11.42: return max(0,1-ss(11.42,12.05,t))
+    return 1.0
 def face(t):
     k=t-SLAM; w=330-58*(1-math.exp(-k*1.6)); j=7*math.exp(-k*3)
     return crop('mirrorY_closer',1204+j*math.sin(k*61),452+j*math.cos(k*47),w)
+INS=[(13.0,'photo_sisters',848,372,150),(13.47,'eyes_red',330,330,360),(14.0,'last_stitch',1180,420,330)]   # 顔の合間に一瞬
 AFTER=None
 def after():                       # 目を閉じても残っている顔（冷たい色の残像）
     global AFTER
@@ -61,24 +88,34 @@ def after():                       # 目を閉じても残っている顔（冷�
         n=Image.fromarray((g**1.25*255*np.clip(1.35-(U*U*1.5+((Y-H*.46)/(H*.40))**2),0,1)).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9))
         AFTER=np.asarray(n,np.float32)[...,None]/255*np.array([112,150,176],np.float32)
     return AFTER
+def poster():
+    if 'P' not in TX:
+        a=img('keyvisual_poster'); h=a.height; w=h*W/H; TX['P']=np.asarray(a.resize((W,H),Image.BICUBIC,box=((a.width-w)/2,0,(a.width+w)/2,h)),np.float32)*(1-.93*np.clip((Y-H*.42)/(H*.24),0,1))[...,None]
+    return TX['P']
 def frame(i):
     t=i/FPS
-    if t<2.33: f=crop('eyes',1275,370,470-95*ss(0,2.33,t))                 # 目
-    elif t<5.55: f=crop('mirrorY_base',1206,470,529-8*(t-2.33))
-    elif t<8.72: f=crop('mirrorY_smile',1206,440,500-12*(t-5.55))
-    elif t<SLAM-.02: f=crop('mirrorY_empty',1206,470,529-10*(t-8.72))
-    elif t<14.3: f=face(t)*1.12
-    else: f=after()*(.95*math.exp(-(t-14.3)*.5))*(1-ss(17.0,18.4,t))
+    if t<SLAM-.02:
+        c=[c for c in CUTS if c[0]<=t+1e-6][-1]
+        f=crop(c[1],c[2],c[3],c[4]-c[5]*(t-c[0]))
+        if c[1] in('soot_drawing','photo_sisters'): f=f*.85
+    elif t<14.3:
+        f=face(t)*1.12
+        for a,n,x,y,w in INS:
+            if a<=t<a+.1: f=crop(n,x,y,w)*(.78 if n=='photo_sisters' else 1)
+    else: f=after()*(.95*math.exp(-(t-14.3)*.5))*(1-ss(16.8,17.4,t))
     if t<14.3: f=f*VIG[...,None]
     if t<SLAM-.02:
         o=lids(opening(t)); f=f*(o if np.isscalar(o) else o[...,None])
-        gone=1-ss(11.9,12.25,t)
-        f=put(f,L1,ss(5.6,6.2,t)*gone); f=put(f,L2,ss(8.8,9.4,t)*gone)
+        f=words(f,t,1-ss(11.95,12.25,t))
     elif t>=14.3:
-        f=put(f,[(L1[0][0],80,1310,3),(L2[0][0],80,1436,3)],ss(14.5,15.0,t)*(1-ss(16.7,17.2,t)))
-        f=put(f,[('DIRT AND SMOKE',76,850,14)],ss(17.2,17.8,t)*(1-ss(19.5,19.95,t)))
-        f=put(f,[('主題歌「Somniphobia」',40,980,5)],ss(17.5,18.1,t)*(1-ss(19.5,19.95,t))*.8)
-        f=put(f,[('shou.5150',34,1056,5)],ss(17.5,18.1,t)*(1-ss(19.5,19.95,t))*.65)
+        e=1-ss(19.5,19.95,t)
+        f=put(f,[L1[0],L2[0]],ss(14.5,15.0,t)*(1-ss(16.6,17.1,t)))
+        k=ss(17.31,18.0,t)*e
+        if k>0:
+            f=f+poster()*.8*k
+            f=put(f,[('DIRT AND SMOKE',80,1190,14)],k)
+            f=put(f,[('主題歌「Somniphobia」',42,1322,5)],ss(17.7,18.3,t)*e*.85)
+            f=put(f,[('shou.5150',36,1400,5)],ss(17.7,18.3,t)*e*.7)
     f=f+NOISE[i*5%6]*(3.2+f.mean()/30)
     return np.clip(f,0,255).astype(np.uint8)
 def fb(i): return frame(i).tobytes()
