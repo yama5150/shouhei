@@ -1,0 +1,3 @@
+# 書き出した動画は大きいので入れない（python3 render.py で作り直せる）
+Somniphobia_PV_v*.mp4
+__pycache__/
