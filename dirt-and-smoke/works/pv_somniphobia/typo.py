@@ -83,7 +83,7 @@ def layer(e,ts,P,t):
         elif mv=='wind':
             u=max(0,t-(t1-1.1)-.07*(n-1-j)); X+=u*u*1500*(.6+r[0])+math.sin(t*3+j)*3; Y-=u*u*300*r[1]; rot=-u*80*r[2]; bl=u*14; al*=1-ss(.3,.9,u); X+=-(1-ss(0,.4,age))*70
         elif mv=='reach': sc=1; Y-=ss(0,1.6,age)*26*(j/n); rot=-3
-        elif mv=='drift': u=age**1.5*24; X+=(j-(n-1)/2)*u*.9; Y-=u*(.5+r[0]); rot=u*.14*(r[1]-.5)*2; al*=1-.35*ss(.8,2,age)
+        elif mv=='drift': u=max(0,age)**1.5*24; X+=(j-(n-1)/2)*u*.9; Y-=u*(.5+r[0]); rot=u*.14*(r[1]-.5)*2; al*=1-.35*ss(.8,2,age)
         elif mv=='recede':
             q=.86**(j+max(0,t-ts[0])*.42); X=1330-1180*q; Y=300+430*q; sc=q*1.05; al*=.35+.65*min(1,q*1.6)
         elif mv=='arc': v=(j-(n-1)/2)/((n-1)/2); Y-=v*v*190; rot=v*17
