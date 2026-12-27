@@ -33,7 +33,7 @@ S=[(0,'pv_ceiling',(.5,.45,1),(.5,.4,1.12),1.1),(9.1,'pv_phone',(.5,.45,1),(.5,.
 T=[s[0] for s in S]
 # 夢（または壊れた姿）が一瞬ちらつく：秒, 絵, (x,y,倍率)
 FL=[(7.0,'veil_door',(.6,.4,1)),(12.15,'graveyard_night',(.4,.45,1)),(18.23,'record_heart_page',(.505,.31,2.1)),(32.0,'veil_kneel',(.45,.4,1.1)),(35.19,'covered_hall',(.5,.5,1.2)),(52.9,'mirrorY_base',(.72,.42,1.7)),(60.87,'veil_door',(.6,.4,1.4)),
-(99.9,'corridor',(.5,.45,1)),(119.15,'pv_self_chair_2',(.5,.335,1.4)),(135.35,'pv_box_2',(.42,.37,1.3)),(152.57,'pv_box_3',(.42,.31,1.55)),(159.19,'pv_self_chair_3',(.5,.31,1.62)),(181.21,'veil_kneel',(.42,.4,1.2)),(186.53,'comb',(.45,.4,1.1)),(192.95,'hall',(.5,.5,1)),(223.69,'pv_box_4',(.42,.4,1.4)),(280.45,'photo_sisters',(.4,.3,2))]
+(99.9,'corridor',(.5,.45,1)),(119.15,'pv_self_chair_2',(.5,.335,1.4)),(135.35,'pv_box_2',(.42,.37,1.3)),(152.57,'pv_box_3',(.42,.31,1.55)),(159.19,'pv_self_chair_3',(.5,.31,1.62)),(192.95,'hall',(.5,.5,1)),(223.69,'pv_box_4',(.42,.4,1.4)),(280.45,'photo_sisters',(.4,.3,2))]
 BL=[(5.0,.35),(9.0,.5),(35.9,.4),(47.6,.3),(59.7,.35),(61.6,.3),(64.6,.3),(107.6,.35),(137.65,.35),(151.15,.3),(177.0,.5),(188.55,.4),(199.3,.35),(245.1,.6),(258.2,.5)]   # まばたき：閉じきる秒, 長さ
 OFF=[(97.35,97.6),(101.6,101.9),(104.75,105.1),(107.3,107.71),(243.7,245.5),(281.9,282.42)]                           # 真っ暗
 IM={}
@@ -105,6 +105,29 @@ def watching(t):                   # スマホの中で、このPVが流れて�
         d=ImageDraw.Draw(a2,'RGBA'); d.rectangle((0,h-150,w,h),fill=(0,0,0,120)); d.rounded_rectangle((36,h-72,w-36,h-66),3,fill=(255,255,255,70)); p=36+(w-72)*t/DUR; d.rounded_rectangle((36,h-72,p,h-66),3,fill=(240,240,240,255)); d.ellipse((p-9,h-78,p+9,h-60),fill=(245,245,245,255))
         d.text((38,h-112),f'0:{int(t):02d}',font=font(34),fill=(240,240,240,255),anchor='lm'); d.text((w-38,h-112),'4:50',font=font(34),fill=(200,200,200,255),anchor='rm'); a=a2
     return np.asarray(a,np.float32)
+def pieces():                      # キービジュアルを、破れた紙片に分ける
+    if 'pc' not in IM:
+        a=Image.open(R+'/assets/img/keyvisual_poster_color.jpg').convert('RGB').resize((W,2880),Image.LANCZOS); g=np.random.default_rng(11); h=2880; sd=[((i+.5+(g.random()-.5)*.6)*W/4,(j+.5+(g.random()-.5)*.6)*h/7) for j in range(7) for i in range(4)]
+        n=lambda z,k:np.asarray(Image.fromarray((np.random.default_rng(k).random((h//z+2,W//z+2))*255).astype(np.uint8)).resize((W,h),Image.BICUBIC),np.float32)/255-.5
+        y,x=np.mgrid[0:h,0:W].astype(np.float32); x=x+n(90,1)*130+n(14,2)*26; y=y+n(90,3)*130+n(14,4)*26; D=np.stack([(x-u)**2+(y-v)**2 for u,v in sd]); lab=D.argmin(0); out=[]
+        for k,(u,v) in enumerate(sd):
+            if v<430: continue
+            m=Image.fromarray(((lab==k)*255).astype(np.uint8)); b=m.getbbox(); b=(max(0,b[0]-6),max(0,b[1]-6),min(W,b[2]+6),min(h,b[3]+6)); m=m.crop(b); q=m.filter(ImageFilter.MinFilter(9)); rim=np.asarray(m,np.float32)-np.asarray(q,np.float32)
+            c0=np.asarray(a.crop(b),np.float32); al=np.asarray(m.filter(ImageFilter.GaussianBlur(.8))); cl=Image.fromarray(np.dstack([c0,np.asarray(m.filter(ImageFilter.MaxFilter(3)))]).astype(np.uint8),'RGBA'); c=c0; e=rim[...,None]/255*.5; c=c*(1-e)+np.array((196,180,158),np.float32)*e; out.append((v+260*(1-min(1,math.hypot(u-960,(v-1230)*.9)/520))*-1.6,b,Image.fromarray(np.dstack([c,al]).astype(np.uint8),'RGBA'),g.random(4),cl))
+        out.sort(key=lambda p:-p[0]); IM['pc']=out
+    return IM['pc']
+def gather(f,t):                   # 灰に混じって紙片が舞い込み、拍ごとに貼りついて、眠っている顔になる
+    P=pieces(); cam=1500-(1500-690)*ss(178,186.8,t); c=Image.fromarray(np.clip(f*(1-.8*ss(178.6,183,t)),0,255).astype(np.uint8)); z=1+.05*ss(185.5,188.6,t)
+    for i,(_,b,sp,g,cl) in enumerate(P):
+        ta=179.0+.37*(i//1)*7.4/(.37*(len(P)-1)); u=(t-(ta-1.25))/1.25
+        if u<=0: continue
+        u=min(u,1); k=1-u; k=k**1.7; w,h=sp.size; cx=(b[0]+b[2])/2+(g[0]-.5)*2600*k+math.sin(t*2.3+i)*60*k; cy=(b[1]+b[3])/2-cam-(500+700*g[1])*k; a=sp
+        if u<1: s=1+.35*k; a=sp.resize((max(2,int(w*s*max(.25,abs(math.cos(k*5*g[2]))))),int(h*s)),Image.BILINEAR).rotate((g[3]-.5)*170*k,Image.BILINEAR,expand=True)
+        else:
+            j=max(0,1-(t-ta)/.12); cy+=j*5; v=ss(.05,.5,t-ta); a=cl if v>=1 else Image.blend(sp,cl,v)
+        if cy+a.height/2<0 or cy-a.height/2>H: continue
+        c.paste(a,(int(cx-a.width/2),int(cy-a.height/2)),a)
+    o=np.asarray(c.resize((W,H),Image.BICUBIC,box=(W/2-W/2/z,H/2-H/2/z,W/2+W/2/z,H/2+H/2/z)) if z>1 else c,np.float32); return o
 def breathe(f,b,t):                # 布団の中の誰かが、息をしている
     k=W/(b[2]-b[0]); cx,cy=(1130-b[0])*k,(560-b[1])*k; d=6*k*(.5+.5*math.sin((t-258)*1.9)); g=np.exp(-((xx-cx)/(300*k))**2-((yy-cy)/(130*k))**2)*d
     y=np.clip(yy+g,0,H-1.01); i=y.astype(np.int32); q=(y-i)[...,None]; j=xx.astype(np.int32); return f[i,j]*(1-q)+f[i+1,j]*q
@@ -127,6 +150,7 @@ def shot(t):
         f=f*(.93+.07*math.sin(t*31)*math.sin(t*7))
     if n=='pv_fridge': f=f*(.94+.06*math.sin(t*47)*math.sin(t*5.3))
     if n=='pv_self_train': f=f*(1-.55*(math.sin(t*13)*math.sin(t*3.1)>.86))
+    if 177.6<t<188.6: f=gather(f*br,t)/br
     if n=='pv_morning': f=breathe(f,b,t)
     if 196.2<=t<197.7: g,_=crop('pv_corridor',(.515,.55,2.1),t); q=ss(196.2,197.7,t); f=g*(1-q)+f*q      # 部屋の廊下が、屋敷の廊下につながる
     if n=='insert_candle_out': br*=1-ss(273.4,274.3,t)
