@@ -256,10 +256,10 @@ ending:[
   [123,'img','soot_drawing'],[138,'img','record_heart'],[152,'img','last_stitch'],[167,'img','gloves'],
   [183,'img','mirrorY_reach'],[201,'img','veil_chair_night'],[217,'img','bedroom'],
   [223,'img','mirrorY_base'],[233,'img','mirrorY_smile'],
-  [237,'lyric','心の闇が\n本当の私《紫》'],[247,'clear'],
-  [251,'img','ending_new'],
-  [255,'credit','DIRT AND SMOKE\n\n原作・企画・音楽　shou.5150\nビジュアル　shou.5150 × ChatGPT（ちゃこ）\nシナリオ　shou.5150 × Claude\n\n主題歌「Somniphobia」'],[274,'clear'],
-  [276,'img','mirrorY_empty'],
-  [282,'lyric','Who is still there after I fall asleep?'],[288.5,'clear'],
+  [237,'lyric','心の闇が\n本当の私《紫》'],[244.5,'clear'],
+  [245.5,'img','ending_new'],
+  [248,'credit','DIRT AND SMOKE\n\n原作・企画・音楽　shou.5150\nビジュアル　shou.5150 × ChatGPT（ちゃこ）\nシナリオ　shou.5150 × Claude\n\n主題歌「Somniphobia」'],[262.5,'clear'],
+  [263,'img','mirrorY_empty'],
+  [264.6,'lyric','Who is still there after I fall asleep?'],[288.5,'clear'],
   [289,'img','none']
 ]};
