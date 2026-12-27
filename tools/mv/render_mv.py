@@ -8,7 +8,9 @@ WORK には make_audio.py が作った plan.json と audio.wav、img/(絵)、fon
 ショット表(どの絵を何拍目から出すか)と文字は、この下の「ショット表」「文字」を直す。
 """
 import json, math, subprocess, sys, os
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageChops
+import random
+random.seed(5150)
 
 if len(sys.argv) < 2 or sys.argv[1].startswith("--"):
     sys.exit(__doc__)
@@ -71,7 +73,7 @@ POOL = {
  "final":   [("imgStage4.jpg", "in"), ("imgRedCrack.jpg", "out"), ("imgTransistor.jpg", "in"), ("sprSmile.jpg", "out"), ("imgKurama.jpg", "in"), ("imgSession4.jpg", "out"), ("imgCalm.jpg", "in"), ("imgRosy.jpg", "out")],
  "outro":   [("imgKobo2.jpg", "in"), ("imgEdBg.jpg", "in"), ("imgTitle.jpg", "in")],
 }
-BARS_PER = {"intro": 8, "verse1": 4, "pre1": 4, "chorus1": 2, "verse2": 4, "pre2": 4, "chorus2": 2, "break": 99, "bridge": 4, "solo": 1, "final": 2, "outro": 8}
+BARS_PER = {"intro": 8, "verse1": 4, "pre1": 4, "chorus1": 1, "verse2": 4, "pre2": 2, "chorus2": 1, "break": 99, "bridge": 4, "solo": 1, "final": 1, "outro": 8}
 
 shots = []
 def S(img, t0, t1, mv="in", fx=.5, fy=.42, amt=.12):
@@ -84,7 +86,12 @@ for name, (a, b) in SEC.items():
         t1 = min(b, t + step)
         if b - t1 < step * .5: t1 = b
         img, mv = pool[k % len(pool)]
-        S(img, t, t1, mv, amt=.06 if step < 3 else .12)
+        if step < 3:   # 速いカット(v2):動きを回して変化をつけ、2周目は同じ絵を寄りで切る
+            mv = ["in", "pan", "out", "tilt"][k % 4]
+            if k >= len(pool): S(img, t, t1, "out", .5, .32, amt=.30)
+            else: S(img, t, t1, mv, amt=.10)
+        else:
+            S(img, t, t1, mv, amt=.12)
         t = t1; k += 1
     XF[a] = .9 if name in ("verse1", "break", "bridge", "outro") else 0
     if name in ("chorus1", "chorus2", "final", "solo"): FLASH.append((a, .55, .9))
@@ -117,7 +124,8 @@ for img, p0, p1, mv, fx, fy in PINS:
     XF[p0] = .5
 # ソロ:まとめ画像から切り出した10枚を、1小節ずつ額縁で
 GALLERY = ["gMic.jpg", "gAudience.jpg", "gHall.jpg", "gEye.jpg", "gRoseHolo.jpg", "gThrone.jpg", "gCore.jpg", "gRuins.jpg", "gFaceUp.jpg"]
-g0, g1 = SEC["solo"][0] + 7.8, SEC["final"][0]   # ソロの頭の舞台の絵のあと
+g0 = SEC["solo"][0] + 7.8
+g1 = min([p_[1] for p_ in PINS if p_[1] > g0 + 1] + [SEC["final"][0]])   # 次の差し込み絵の頭まで(隙間を作らない)   # ソロの頭の舞台の絵のあと
 if all(os.path.exists(os.path.join(IMG, g)) for g in GALLERY):
     shots[:] = [x for x in shots if x["t1"] <= g0 or x["t0"] >= g1 - .3] + [dict(x, t1=g0) for x in shots if x["t0"] < g0 < x["t1"]]
     step = (g1 - g0) / len(GALLERY)
@@ -126,13 +134,38 @@ if all(os.path.exists(os.path.join(IMG, g)) for g in GALLERY):
         FLASH.append((g0 + k * step, .12, .18))
 shots.sort(key=lambda s_: s_["t0"])
 
+# ---- 動画素材(WORK/vid/<名前>/0001.jpg … 24fps)----
+def V(name, t0, t1, amt=.04):
+    if not os.path.isdir(os.path.join(D, "vid", name)): return
+    shots[:] = [x for x in shots if x["t1"] <= t0 or x["t0"] >= t1] + [dict(x, t1=t0) for x in shots if x["t0"] < t0 < x["t1"]] + [dict(x, t0=t1) for x in shots if x["t0"] < t1 < x["t1"]]
+    shots.append(dict(img="vid:" + name, t0=t0, t1=t1, mv="in", fx=.5, fy=.45, amt=amt)); shots.sort(key=lambda s_: s_["t0"])
+V("ribbon", 0.0, 6.0)                          # イントロ:紅い月と後ろ姿、リボン × タイトル
+V("gallery", SEC["outro"][0] + 14.5, SEC["outro"][0] + 20.5)   # アウトロ:エルザの絵が並ぶ
+
+# ---- ダイナミック演出(v2)----
+HOT = {n for n in ("chorus1", "chorus2", "final", "solo")}
+def sec_at(t):
+    for n, (a, b) in SEC.items():
+        if a <= t < b: return n
+    return "outro"
+PULSE = {"chorus1": .045, "chorus2": .045, "final": .055, "solo": .05, "pre1": .015, "pre2": .02, "verse1": .01, "verse2": .012, "bridge": .012}
+GLITCH = []
+for n in ("chorus1", "chorus2", "final", "solo", "bridge", "outro"):
+    GLITCH.append((SEC[n][0], .16))
+for n in ("chorus1", "chorus2", "final"):
+    a, b = SEC[n]; GLITCH += [(x, .09) for i_, x in enumerate(bt) if a < x < b and i_ % 8 == 0]
+
 texts = []
-def T(lines, t0, t1, y=.80, size=50, font=FONT_JP, glow=True, track=.08, fade=.35):
-    texts.append(dict(lines=lines, t0=t0, t1=t1, y=y, size=size, font=font, glow=glow, track=track, fade=fade))
+def T(lines, t0, t1, y=.80, size=50, font=FONT_JP, glow=True, track=.08, fade=.35, slam=False):
+    texts.append(dict(lines=lines, t0=t0, t1=t1, y=y, size=size, font=font, glow=glow, track=track, fade=fade, slam=slam))
 
 if SONG.get("lyrics"):   # 行ごとの時刻(timing.json)があればそれを使う
     for t0, t1, ln in SONG["lyrics"]:
-        T([ln], t0 + .05, t1 - .15, y=.80, size=48 if len(ln) <= 18 else 42)
+        if sec_at(t0 + .6) in HOT:   # サビは大きく、叩きつける
+            T([ln], t0 + .02, t1 - .1, y=.74, size=74 if len(ln) <= 14 else 62, fade=.12, slam=True)
+            FLASH.append((t0 + .02, .10, .14))
+        else:
+            T([ln], t0 + .05, t1 - .15, y=.80, size=48 if len(ln) <= 18 else 42)
 else:                    # 無ければセクションの中に等間隔
   for name, lines in LYRICS.items():
     a, b = SEC[name]; n = len(lines); seg = (b - a) / n
@@ -156,7 +189,7 @@ cache = {}
 FIT = {}   # 横長の画面に縦長・正方形の絵を出すとき: ぼかした同じ絵を背景に、絵全体を中央に置く
 LAND = W > H
 for s in shots:
-    if s["img"] in cache or s.get("framed"): continue
+    if s["img"] in cache or s.get("framed") or s["img"].startswith("vid:"): continue
     im = Image.open(os.path.join(IMG, s["img"])).convert("RGB")
     cache[s["img"]] = cover(im, W, H, 1 + s["amt"] + .02)
     if LAND and im.width / im.height < 1.3:
@@ -187,13 +220,24 @@ def framed(s, t):
     fr.paste(f2, (x, y))
     return fr
 
+VID = {}
+def vid_frame(s, t):
+    name = s["img"][4:]
+    if name not in VID:
+        d = os.path.join(D, "vid", name); VID[name] = [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(".jpg")]
+    fs = VID[name]; im = Image.open(fs[min(len(fs) - 1, int((t - s["t0"]) * 24))]).convert("RGB")
+    p = min(1, max(0, (t - s["t0"]) / max(.001, s["t1"] - s["t0"])))
+    big = cover(im, W, H, 1 + s["amt"] * p); x0 = (big.width - W) // 2; y0 = int((big.height - H) * s["fy"])
+    return big.crop((x0, y0, x0 + W, y0 + H))
+
 def frame_of(s, t):
+    if s["img"].startswith("vid:"): return vid_frame(s, t)
     if s.get("framed"): return framed(s, t)
     big = cache[s["img"]]
     p = min(1, max(0, (t - s["t0"]) / max(.001, s["t1"] - s["t0"])))
     e = p * p * (3 - 2 * p)                      # なめらかに
     a = s["amt"]
-    z = {"in": 1 + a * e, "out": 1 + a * (1 - e), "pan": 1 + a * .5, "still": 1}[s["mv"]]
+    z = {"in": 1 + a * e, "out": 1 + a * (1 - e), "pan": 1 + a * .5, "tilt": 1 + a * .5, "still": 1}[s["mv"]]
     if s["img"] in FIT:
         bg, im = FIT[s["img"]]
         fh = int(H * .94 * (1 + (z - 1) * .6))
@@ -214,6 +258,8 @@ def frame_of(s, t):
     else:
         cx = s["fx"] * big.width
     cy = s["fy"] * big.height
+    if s["mv"] == "tilt":   # 縦に流す
+        cy = (big.height - hh) * (.75 - .5 * e) + hh / 2
     x0 = min(max(0, cx - ww / 2), big.width - ww)
     y0 = min(max(0, cy - hh / 2), big.height - hh)
     return big.crop((int(x0), int(y0), int(x0 + ww), int(y0 + hh))).resize((W, H), Image.BILINEAR)
@@ -286,6 +332,25 @@ for n in range(nframes):
         fr = Image.blend(frame_of(shots[i - 1], t), fr, (t - s["t0"]) / xf)
     # 色: 少し落として紅を足す
     fr = ImageEnhance.Contrast(fr).enhance(1.06)
+    # ---- ダイナミック演出:拍で脈打つ / 小節頭で揺れる / グリッチ ----
+    sn = sec_at(t); k_ = max(0, min(len(bt) - 1, sum(1 for x in bt if x <= t) - 1)); db = t - bt[k_]
+    amp = PULSE.get(sn, 0)
+    if amp and 0 <= db < .35:
+        z = 1 + amp * math.exp(-db / .07)
+        bw, bh = int(W * z), int(H * z); bigf = fr.resize((bw, bh), Image.BILINEAR)
+        ox = oy = 0
+        if sn in HOT and k_ % 4 == 0:   # 小節の頭:揺れ
+            sh = int(16 * SC * 3 * math.exp(-db / .06)); ox = random.randint(-sh, sh); oy = random.randint(-sh, sh)
+        x0 = max(0, min(bw - W, (bw - W) // 2 + ox)); y0 = max(0, min(bh - H, (bh - H) // 2 + oy))
+        fr = bigf.crop((x0, y0, x0 + W, y0 + H))
+    for gt, gd in GLITCH:
+        if gt <= t < gt + gd:
+            d = int(14 * SC * 3 * (1 - (t - gt) / gd)) + 2
+            r_, g_, b_ = fr.split(); fr = Image.merge("RGB", (ImageChops.offset(r_, d, 0), g_, ImageChops.offset(b_, -d, 0)))
+            for _ in range(5):   # 横にずれる帯
+                y1 = random.randint(0, H - 20); hgt = random.randint(6, int(60 * SC * 3) + 6)
+                band = fr.crop((0, y1, W, min(H, y1 + hgt))); fr.paste(band, (random.randint(-d * 3, d * 3), y1))
+            break
     fr = Image.composite(black, fr, vig)
     # 冒頭の暗転明け・最後の暗転
     if t < .8: fr = Image.blend(black, fr, t / .8)
@@ -299,6 +364,11 @@ for n in range(nframes):
         if tx["t0"] <= t < tx["t1"]:
             a = min(1, (t - tx["t0"]) / tx["fade"], (tx["t1"] - t) / tx["fade"])
             if a <= 0: continue
+            if tx.get("slam") and t - tx["t0"] < .18:   # 叩きつけ:大きく出て縮む
+                q = (t - tx["t0"]) / .18; z = 1 + .28 * (1 - q) ** 2
+                lw, lh = int(W * z), int(H * z); L = layer.resize((lw, lh), Image.BILINEAR)
+                cy_ = int(H * tx["y"]); oy_ = int(cy_ * z) - cy_
+                layer = L.crop(((lw - W) // 2, oy_, (lw - W) // 2 + W, oy_ + H))
             if a < 1:
                 l2 = layer.copy(); l2.putalpha(layer.split()[3].point(lambda v, a=a: int(v * a))); fr = Image.alpha_composite(fr, l2)
             else:
