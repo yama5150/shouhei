@@ -7,7 +7,7 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from lyrics import LINES
 HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.abspath(HERE+'/../..')
 sp=importlib.util.spec_from_file_location('st',R+'/works/story_20s/render.py'); st=importlib.util.module_from_spec(sp); sp.loader.exec_module(st)
-ss=st.ss; W,H,FPS,DUR=1920,1080,24,289.97
+st.NOCOLOR+=('record_heart_page',); ss=st.ss; W,H,FPS,DUR=1920,1080,24,289.97
 st.font(40); FT={}
 def font(z):
     if z not in FT: FT[z]=ImageFont.truetype(st.FONT,z)
@@ -19,17 +19,17 @@ S=[(0,'pv_ceiling',(.5,.45,1),(.5,.4,1.12),1.1),(9.1,'pv_phone',(.5,.45,1),(.5,.
 (47.69,'pv_washroom',(.5,.5,1),(.58,.38,1.5),1),(59.73,'pv_ceiling',(.5,.4,1.2),(.5,.4,1.3),1.1),(62.39,'eyes',(.62,.35,1),(.72,.35,1.35),1),(64.67,'veil_door',(.6,.4,1.25),(.6,.4,1),1.05),
 (68.6,'mirrorY_base',(.72,.42,1.5),(.72,.42,1.6),1),(72.2,'mirrorY_smile',(.72,.42,1.6),(.72,.4,1.85),1),(74.6,'graveyard_night',(.4,.45,1),(.35,.4,1.15),1.2),(77,'hands_dirt',(.5,.45,1),(.5,.4,1.15),1),
 (80.05,'covered_hall',(.5,.5,1),(.5,.52,1.5),1.2),(83.1,'mirrorY_veil',(.72,.4,1.4),(.74,.36,1.75),1),(85.6,'photo_sisters',(.45,.45,1),(.4,.3,2.3),1),
-(92.91,'pv_self_train',(.5,.5,1),(.5,.48,1.06),1),(97.5,'pv_self_train',(.5,.45,1.6),(.5,.45,1.68),1),(101.8,'pv_self_train',(.5,.43,2.7),(.5,.43,2.8),1),(105.0,'pv_self_train',(.5,.45,4.2),(.5,.45,4.6),1.1),
+(92.91,'pv_self_train',(.5,.5,1),(.5,.48,1.06),1),(97.5,'pv_self_train',(.5,.45,1.6),(.5,.45,1.68),1),(101.8,'pv_self_train',(.5,.43,2.7),(.5,.43,2.8),1),(105.0,'pv_self_train',(.5,.45,4.2),(.5,.45,4.6),1.6),
 (107.71,'corridor',(.5,.45,1),(.55,.45,1.2),1),(111.23,'nm_smoke',(.5,.5,1.1),(.5,.4,1.25),.8),(114.2,'pv_self_chair_1',(.5,.45,1),(.5,.33,1.45),.95),(120.2,'visitor_door',(.6,.45,1),(.68,.45,1.25),1.2),
 (125.95,'mirrorY_reach',(.72,.45,1.3),(.74,.45,1.6),1),(129.1,'insert_empty_chair',(.55,.5,1),(.6,.5,1.15),.9),(131.61,'pv_box_1',(.5,.5,1),(.42,.35,1.4),.95),
-(137.73,'mirror_moon',(.5,.4,1),(.65,.4,1.3),1.1),(143.93,'eyes',(.3,.4,1.15),(.3,.4,1.25),1),(147.25,'nm_lying',(.5,.45,1),(.6,.4,1.2),1),(151.2,'pv_box_2',(.42,.35,1.4),(.42,.3,1.6),.95),
+(137.73,'mirror_moon',(.5,.4,1),(.65,.4,1.3),1.1),(143.93,'record_heart_page',(.5,.35,1.5),(.5,.33,1.8),1.15),(147.25,'nm_lying',(.5,.45,1),(.6,.4,1.2),1),(151.2,'pv_box_2',(.42,.35,1.4),(.42,.3,1.6),.95),
 (153.5,'veil_chair_night',(.5,.5,1),(.62,.45,1.2),1.1),(157.2,'pv_self_chair_2',(.5,.33,1.45),(.5,.3,1.7),.95),(160.3,'pv_box_2',(.42,.26,2.4),(.42,.24,2.7),1),(163.25,'flowers',(.5,.35,1),(.5,.45,1.15),2.1),
 (168.7,'mirrorY_closer',(.72,.42,1.2),(.73,.4,1.9),1),(177.0,'pv_ash_room',(.5,.5,1),(.55,.5,1.15),1.15),(184.15,'pv_ash_room',(.75,.62,1.6),(.7,.6,1.5),1.2),(188.6,'pv_corridor',(.5,.5,1),(.515,.55,2.1),1.1),(196.2,'covered_hall',(.5,.5,1),(.5,.52,1.35),1.1),
 (199.37,'city',(.65,.3,1.35),(.55,.35,1.25),1),(202.8,'chimney_smoke',(.5,.6,1),(.5,.55,1.12),.42),(205.79,'veil_kneel',(.5,.45,1),(.42,.4,1.2),1.25),(210.57,'hands_dirt',(.68,.42,1.5),(.68,.4,1.65),1.05),(216.3,'mirrorY_base',(.72,.42,1.3),(.72,.42,1.7),1),
-(222.23,'pv_box_3',(.42,.35,1.4),(.42,.3,1.6),.95),(224.8,'pv_phone',(.5,.42,1.4),(.5,.42,1.6),.9),(228.7,'pv_self_chair_2',(.5,.33,1.45),(.5,.3,1.7),.95),(231.05,'pv_self_chair_3',(.5,.4,1.7),(.5,.45,2.1),.95),(233.9,'pv_veil_corner',(.72,.45,1.5),(.74,.4,2.1),1.5),
+(222.23,'pv_box_3',(.42,.35,1.4),(.42,.3,1.6),.95),(224.8,'pv_phone',(.5,.42,1.4),(.5,.42,1.6),.9),(228.7,'pv_self_chair_2',(.5,.33,1.45),(.5,.3,1.7),.95),(231.05,'pv_self_chair_3',(.5,.6,1.7),(.5,.64,2.3),1.25),(233.9,'pv_veil_corner',(.72,.45,1.5),(.74,.4,2.1),1.5),
 (236.7,'mirrorY_empty',(.72,.47,1.62),(.72,.47,1.9),.9),(245.6,'soot_drawing',(.47,.5,1),(.47,.5,1.15),.95),(248.47,'pv_ash_room',(.4,.45,1.3),(.45,.45,1.2),1.1),(251.7,'pv_ceiling',(.5,.4,1.1),(.5,.42,1),1.25),(258.2,'pv_morning',(.45,.5,1),(.72,.62,1.6),1),
 (264.35,'pv_veil_corner',(.5,.5,1),(.68,.5,1.5),1.25),(269.7,'pv_veil_corner',(.78,.5,2.4),(.79,.53,3),1.25),(272.4,'insert_candle_out',(.5,.45,1),(.47,.42,1.12),.9),(274.35,'pv_box_4',(.5,.5,1),(.4,.5,1.5),.95),
-(282.42,'pv_self_close',(.5,.5,1),(.5,.5,1.06),1.1),(282.67,'pv_ceiling',(.5,.4,1.12),(.5,.45,1),1)]
+(282.42,'pv_self_close',(.5,.5,1),(.5,.45,1.1),1.7),(283.05,'pv_ceiling',(.5,.4,1.12),(.5,.45,1),1)]
 T=[s[0] for s in S]
 # 夢（または壊れた姿）が一瞬ちらつく：秒, 絵, (x,y,倍率)
 FL=[(7.0,'veil_door',(.6,.4,1)),(12.15,'graveyard_night',(.4,.45,1)),(18.23,'veil_chair_night',(.7,.4,1.3)),(32.0,'veil_kneel',(.45,.4,1.1)),(35.19,'covered_hall',(.5,.5,1.2)),(52.9,'mirrorY_base',(.72,.42,1.7)),(60.87,'veil_door',(.6,.4,1.4)),
@@ -90,7 +90,7 @@ def shot(t):
     for q,m,c in FL:
         if q<=t<q+.125: return crop(m,c,t)[0]*1.05,m
     f,b=crop(n,[p+(r-p)*u for p,r in zip(c0,c1)],t,1); k=t-a
-    if n=='eyes' and a>140: f,b=crop(n,(.3,.4,1.15+.1*u+.035*max(0,math.sin(k*2*math.pi/.74))**6),t)
+    if n=='record_heart_page': f,b=crop(n,(.5,.33,1.5+.25*u+.05*max(0,math.sin(k*2*math.pi/.74))**6),t)
     if n=='pv_washroom': f=paste_src(f,b,girl(),(985,150,1255,480),.86*ss(49.2,55.5,t)*(1-ss(58.9,59.5,t)))
     if n=='pv_phone':
         on=ss(13.6,13.75,t)*(1-ss(16.2,16.3,t)) if t<20 else ss(225.6,225.8,t)
@@ -101,7 +101,7 @@ def shot(t):
     if n=='pv_morning': f=breathe(f,b,t)
     if 196.2<=t<197.7: g,_=crop('pv_corridor',(.515,.55,2.1),t); q=ss(196.2,197.7,t); f=g*(1-q)+f*q      # 部屋の廊下が、屋敷の廊下につながる
     if n=='insert_candle_out': br*=1-ss(273.4,274.3,t)
-    if a==282.67: br*=1-.62*ss(283.6,284.8,t)
+    if a==283.05: br*=1-.62*ss(283.6,284.8,t)
     return f*br,n
 def text(f,s,z,y,al,col=(236,236,236),track=0,T0=None,t=0,end=1e9):
     F=font(z); w=F.getlength(s)+track*(len(s)-1); x=W/2-w/2; a=Image.new('L',(W,H)); d=ImageDraw.Draw(a)
@@ -138,7 +138,7 @@ def frame(i):
     f=f*k+NO[i*3%5]*3.6
     return np.clip(f,0,255).astype(np.uint8)
 def part(a,b,o):
-    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','veryfast','-crf','21','-maxrate','9M','-bufsize','18M','-pix_fmt','yuv420p',o],stdin=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','veryfast','-b:v','2300k','-maxrate','6M','-bufsize','12M','-pix_fmt','yuv420p',o],stdin=subprocess.PIPE)
     for i in range(a,b): p.stdin.write(frame(i).tobytes())
     p.stdin.close(); assert p.wait()==0
 if __name__=='__main__':

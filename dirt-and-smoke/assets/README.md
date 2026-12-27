@@ -123,3 +123,4 @@
 
 ## Somniphobia PV 用（12/27 ちゃこ・16枚）
 - `img/pv/`：pv_ceiling, phone, fridge, washroom, train, corridor, ash_room, veil_corner, morning, box_1〜4（オルゴール）, nut_1〜3（くるみ割り人形）。PV専用。ゲーム本編では使わない
+- 追加：pv_self_chair_1〜3（ちゃこ）、pv_self_train／pv_self_close（クロの合成・仮）。`img/record_heart_page.jpg` は心臓のページ（ちゃこ・12/27。いまはPVだけで使用、本編の record_heart はそのまま）
