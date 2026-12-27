@@ -116,7 +116,7 @@ for img, p0, p1, mv, fx, fy in PINS:
     S(img, p0, p1, mv, fx, fy, amt=.10)
     XF[p0] = .5
 # ソロ:まとめ画像から切り出した10枚を、1小節ずつ額縁で
-GALLERY = ["gShamisen.jpg", "gMic.jpg", "gAudience.jpg", "gHall.jpg", "gEye.jpg", "gRoseHolo.jpg", "gThrone.jpg", "gCore.jpg", "gRuins.jpg", "gFaceUp.jpg"]
+GALLERY = ["gMic.jpg", "gAudience.jpg", "gHall.jpg", "gEye.jpg", "gRoseHolo.jpg", "gThrone.jpg", "gCore.jpg", "gRuins.jpg", "gFaceUp.jpg"]
 g0, g1 = SEC["solo"][0] + 7.8, SEC["final"][0]   # ソロの頭の舞台の絵のあと
 if all(os.path.exists(os.path.join(IMG, g)) for g in GALLERY):
     shots[:] = [x for x in shots if x["t1"] <= g0 or x["t0"] >= g1 - .3] + [dict(x, t1=g0) for x in shots if x["t0"] < g0 < x["t1"]]
