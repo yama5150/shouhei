@@ -435,6 +435,7 @@ async function toBeContinued(){
 async function endingSeq(C){
   const my=runId; locked=true; hint.classList.remove('on'); clearText(); layout('center');
   const cues=(C.ending||[]).slice().sort((a,b)=>a[0]-b[0]);
+  for(const [,k,v] of cues) if((k==='img'||k==='snap')&&v!=='none') new Image().src=IMG+v.split(' ')[0]+'.jpg';   // 先に読み込んでおく
   const from=C.endingFrom||0, t=bgm('theme@'+(from||0.01)), a=t&&t.a, start=performance.now(); let cutAt=0,cutPc=0;
   const now=()=>{ const p=performance.now(); return cutAt?cutAt+(p-cutPc)/1000*(FAST?20:1):FAST?from+(p-start)/1000*20:(a&&!a.paused&&a.currentTime>=from-1?Math.max(a.currentTime,from+(p-start)/1000-12):from+(p-start)/1000); };   // 曲が読み込めなくても12秒遅れで進む
   let i=0;
@@ -446,11 +447,12 @@ async function endingSeq(C){
       while(i<cues.length&&tt>=cues[i][0]){ const [,k,v]=cues[i++];
         if(k==='img') setImg(...v.split(' '));
         if(k==='lyric'||k==='credit'){ clearText(); typeLine(v); }
-        if(k==='cut'){ cutAt=tt; cutPc=performance.now(); bgm('cut'); }
+        if(k==='snap'){ setImg(v); imA.style.transition=imB.style.transition='opacity .12s'; }
+        if(k==='cut'){ cutAt=tt; cutPc=performance.now(); bgm('cut'); clearText(); imA.style.transition=imB.style.transition='none'; setImg('none'); }
         if(k==='end') over=true;
         if(k==='clear') clearText(); }
       if(over||i>=cues.length){ clearInterval(iv); res(); }
-    },120);
+    },30);
   });
   if(my!==runId) return;
   setImg('none'); clearText(); ashOn=false; await sleep(3500);
