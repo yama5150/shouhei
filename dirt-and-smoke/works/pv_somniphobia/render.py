@@ -8,7 +8,7 @@ from lyrics import LINES
 HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.abspath(HERE+'/../..')
 sp=importlib.util.spec_from_file_location('st',R+'/works/story_20s/render.py'); st=importlib.util.module_from_spec(sp); sp.loader.exec_module(st)
 ss=st.ss; W,H,FPS,DUR=1920,1080,24,289.97
-st.font(40); import typo; FT={}
+st.font(40); import typo,subs; FT={}
 def font(z):
     if z not in FT: FT[z]=ImageFont.truetype(st.FONT,z)
     return FT[z]
@@ -169,7 +169,7 @@ def frame(i):
     t=i/FPS; f,n,b=shot(t); f=f*(1 if t>=283.05 else VG)
     a=ash(t,ASH.get(n,0))
     f=f+a
-    if not(195<t<199): f=typo.draw(f,t,b,im(n)[0].width)
+    if not(195<t<199): f=typo.draw(f,t,b,im(n)[0].width); f=subs.draw(f,t)
     o=1.0
     if t<2.4: o=ss(.5,2.2,t)
     for c,d in BL:
