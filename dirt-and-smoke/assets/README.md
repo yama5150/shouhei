@@ -120,3 +120,9 @@
 - 鏡の差分7枚（breath, candle, closer, empty, hair, ring, veil）：基準 mirrorY_base に鏡の内側だけ重ねて作成。ring は鏡の中だけ色が抜けている
 - 既存と同じ絵の書き出し直し（ceiling, comb, glove_forehead, reading, soup, veil_* , warm_hands, alternates）は入れ替えなし
 - photo_sisters（別版・暗い写真）は `drafts/photo_sisters_v3_scratched_draft.jpg`。本編は12/21に確定した加工版のまま
+
+## Somniphobia PV 用（12/27 ちゃこ・16枚）
+- `img/pv/`：pv_ceiling, phone, fridge, washroom, train, corridor, ash_room, veil_corner, morning, box_1〜4（オルゴール）, nut_1〜3（くるみ割り人形）。PV専用。ゲーム本編では使わない
+- 追加：pv_self_chair_1〜3（ちゃこ）、pv_self_train／pv_self_close（クロの合成・仮）。`img/record_heart_page.jpg` は心臓のページ（ちゃこ・12/27。いまはPVだけで使用、本編の record_heart はそのまま）
+- `img/pv/pv_sheet.jpg`：絵の一覧（総監督より・12/27）。PV専用・カラーのまま使う。`record_heart_page` もPVではカラー
+- `img/keyvisual_poster_color.jpg`：キービジュアルのカラー高解像度版（12/27）。いまはPVだけで使用

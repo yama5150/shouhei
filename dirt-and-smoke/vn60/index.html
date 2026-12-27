@@ -111,6 +111,12 @@ ruby rt{font-size:.42em;letter-spacing:0;color:#8e887f}
 #confirm p small{color:#7d776e;font-size:11.5px}
 #confirm button{font:inherit;font-size:13px;letter-spacing:.3em;color:#d8d1c5;background:rgba(20,18,22,.9);border:1px solid #3c3741;padding:9px 22px;margin:0 8px}
 #chaplist.on{display:block}
+/* 終わったあと：曲のページへ */
+#after p{font-size:12px;letter-spacing:.5em;color:#6f6973;margin-left:.5em}
+#after h2{font-weight:400;font-size:clamp(22px,3.6vw,32px);letter-spacing:.2em;color:#cfc8bc;margin:12px 0 34px .2em}
+#after a,#after button{display:block;width:max-content;margin:0 auto 14px;font:inherit;font-size:14px;letter-spacing:.3em;padding:12px 28px;text-decoration:none}
+#after a{color:#d8d1c5;border:1px solid #5c5761;background:rgba(20,18,22,.9)}
+#after button{color:#8b858e;background:none;border:none}
 </style>
 </head>
 <body>
@@ -127,6 +133,7 @@ ruby rt{font-size:.42em;letter-spacing:0;color:#8e887f}
   <div id="flash"></div>
   <div id="flood"></div>
   <div class="card hide" id="chap"><div><img id="chapArt" alt=""><h1 id="chapA"></h1><h2 id="chapB"></h2></div></div>
+  <div class="card hide" id="after"><div><p>主題歌</p><h2>Somniphobia</h2><a href="../somniphobia/index.html">♪ フルで聴く</a><button id="afTitle">タイトルへ</button></div></div>
   <div class="card" id="title"><img id="titleArt" src="../assets/img/keyvisual_poster.jpg" alt=""><div>
     <h1>DIRT AND SMOKE</h1><h2></h2>
     <button id="bNew">はじめから</button>
@@ -291,7 +298,7 @@ function bgm(cmd){
   const [nm,off]=cmd.split('@');                // 「theme@44」＝曲の44秒から流す
   const t=track(nm); if(curBgm===t&&!off) return;
   if(curBgm&&curBgm!==t){ const o=curBgm; vol(o,0,1); setTimeout(()=>{ if(curBgm!==o) o.a.pause(); },1100); }
-  curBgm=t; if(off) t.a.currentTime=+off; else if(!t.a.loop||t.def.loopEnd) t.a.currentTime=0;
+  curBgm=t; if(off){ t.a.currentTime=+off; if(t.a.readyState<1) t.a.addEventListener('loadedmetadata',()=>{ if(curBgm===t) t.a.currentTime=+off; },{once:true}); } else if(!t.a.loop||t.def.loopEnd) t.a.currentTime=0;
   t.a.playbackRate=1;                          // 速さは毎回もとに戻す（第五章で落とすため）
   t.a.play().catch(()=>{}); vol(t,t.def.vol,1.5);
   return t;
@@ -424,23 +431,25 @@ async function toBeContinued(){
   if(!AUTO){ await tapPromise(); location.reload(); }
 }
 
-/* ---------- 終章：主題歌のフル尺に合わせて絵と言葉を切り替える ---------- */
+/* ---------- 終章：主題歌の途中から始め、cut で断ち切る。秒は曲の秒 ---------- */
 async function endingSeq(C){
   const my=runId; locked=true; hint.classList.remove('on'); clearText(); layout('center');
   const cues=(C.ending||[]).slice().sort((a,b)=>a[0]-b[0]);
-  const t=bgm('theme'); const a=t&&t.a; const start=performance.now();
-  const now=()=>FAST?(performance.now()-start)/1000*60:(a&&a.currentTime>0?a.currentTime:(performance.now()-start)/1000);
-  const dur=()=>FAST?295:((a&&a.duration)||290);
+  const from=C.endingFrom||0, t=bgm('theme@'+(from||0.01)), a=t&&t.a, start=performance.now(); let cutAt=0,cutPc=0;
+  const now=()=>{ const p=performance.now(); return cutAt?cutAt+(p-cutPc)/1000*(FAST?20:1):FAST?from+(p-start)/1000*20:(a&&!a.paused&&a.currentTime>=from-1?Math.max(a.currentTime,from+(p-start)/1000-12):from+(p-start)/1000); };   // 曲が読み込めなくても12秒遅れで進む
   let i=0;
   await new Promise(res=>{
+    let over=false;
     const iv=setInterval(()=>{
       if(my!==runId){ clearInterval(iv); res(); return; }
       const tt=now();
       while(i<cues.length&&tt>=cues[i][0]){ const [,k,v]=cues[i++];
-        if(k==='img') setImg(v);
+        if(k==='img') setImg(...v.split(' '));
         if(k==='lyric'||k==='credit'){ clearText(); typeLine(v); }
+        if(k==='cut'){ cutAt=tt; cutPc=performance.now(); bgm('cut'); }
+        if(k==='end') over=true;
         if(k==='clear') clearText(); }
-      if(tt>=dur()-0.1||(a&&a.ended)){ clearInterval(iv); res(); }
+      if(over||i>=cues.length){ clearInterval(iv); res(); }
     },120);
   });
   if(my!==runId) return;
@@ -448,7 +457,7 @@ async function endingSeq(C){
   store.set(CLEAR,true); store.set(SAVE,null);
   await typeLine('おやすみ。'); document.title='END';
   locked=false;
-  if(!AUTO){ await tapPromise(); location.reload(); }
+  if(!AUTO){ await tapPromise(); clearText(); $('after').classList.remove('hide'); }
 }
 
 /* ---------- 第五章の演出：一瞬化ける文字、画面を埋める笑い ---------- */
@@ -489,6 +498,8 @@ function jumpTo(i){
   runChapter(e.ch,e.pc,{img:e.st.img,bgm:e.st.bgm,noname:e.st.noname});
 }
 $('logClose').onclick=()=>$('log').classList.remove('on');
+$('afTitle').onclick=()=>location.reload();
+$('after').addEventListener('pointerdown',e=>e.stopPropagation());
 $('cfNo').onclick=()=>$('confirm').classList.remove('on');
 $('cfYes').onclick=()=>{ location.reload(); };
 document.querySelectorAll('#bar button').forEach(b=>b.addEventListener('pointerdown',ev=>{ ev.stopPropagation();
