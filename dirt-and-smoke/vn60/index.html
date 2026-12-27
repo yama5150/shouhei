@@ -270,6 +270,7 @@ const TRACK={lullaby:{src:'../assets/audio/dirt_and_smoke_unplugged.mp3',vol:.8,
              organ:{src:'../assets/audio/organists_lament.mp3',vol:.35,loop:true},        // 第三章 姉の帳面の部屋
              first_light:{src:'../assets/audio/first_light.mp3',vol:.65,loop:true}};      // 終章 初めての外〜橋の上
 function initAudio(){
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}   // iPhone の消音モードでも鳴るように（iOS 17 以降）
   if(ctx) return; try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ctx=null; return; }
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
 }
@@ -529,7 +530,9 @@ $('bChap').onclick=()=>{ const L=$('chaplist'); L.innerHTML=''; const max=opened
   for(let i=1;i<=window.CHAPTER_COUNT;i++){ if(!CH[i]) continue; const b=document.createElement('button'); b.textContent=CH[i].title+'　'+CH[i].sub; b.disabled=LOCK_CHAPTERS&&i>max;
     b.onclick=()=>start(()=>runChapter(i)); L.appendChild(b); }
   L.classList.toggle('on'); };
-if(Q.has('ch')) setTimeout(()=>start(()=>runChapter(+Q.get('ch'),+(Q.get('at')||0))),100);   // 検証用
+if(Q.has('ch')&&(FAST||AUTO)) setTimeout(()=>start(()=>runChapter(+Q.get('ch'),+(Q.get('at')||0))),100);   // 検証用
+else if(Q.has('ch')){ $('bCont').style.display=$('bChap').style.display='none'; $('bNew').textContent='ここから見る';   // 途中から始めるリンク。iPhone はボタンを押さないと音が出ない
+  $('bNew').onclick=()=>start(()=>runChapter(+Q.get('ch'),+(Q.get('at')||0))); }
 else if(AUTO) setTimeout(()=>start(()=>runChapter(1)),100);
 })();
 </script>
