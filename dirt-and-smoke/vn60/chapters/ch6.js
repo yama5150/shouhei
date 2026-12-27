@@ -1,11 +1,11 @@
-// 終章　おやすみ。（約4分＋主題歌のフル尺）　脚本 v0.1
+// 終章　おやすみ。（約4分＋主題歌の一部）　脚本 v0.1
 //
 // この章の狙い：答えを出さずに、感情だけを残す。
 // 決まっていること：
 //  ・朝、椅子の肘掛けに手袋が片方。もう片方は「私」の手に（「私」は白。境界が消えたあと）
 //  ・煙突から煙が一本（たたき台から）　・鏡の前で、誰かがしてくれたように自分の髪を撫でる。鏡が少しだけ先に動く
 //  ・原案の結末「あなたは、誰？」「灰と煙の中で、私は目を覚ました。それが、二度目だったのかどうかは知らない。」
-//  ・主題歌のフル尺は、ここで一度だけ。紫の「私」も、ここで一度だけ（「心の闇が　本当の私」）
+//  ・主題歌は 3:19 から「本当の私」まで。そこで断ち切る。続きの歌詞「新しい私が目を覚ます」は、フルで聴いた人だけのもの（12/27 総監督）。紫の「私」も、ここで一度だけ（「心の闇が　本当の私」）
 //  ・最後の一言は「おやすみ。」
 // 伏線の回収：第二章「夢の視点が姉の側にずれる」（髪を撫でる手つき）／第五章「二十五」（もう数えない）
 //           第四章「明日、もう一度来る」→ 審問官が来る。少女が、姉と同じ言葉で答える（12/20 追加）
@@ -248,18 +248,17 @@
 
 @ending
 `,
-// 主題歌「Somniphobia」（フル尺 4:50）に合わせて切り替える。秒は「曲の秒」。
+// 主題歌「Somniphobia」は 3:19（灰色の風が）から始め、「本当の私」の歌い終わり 4:03.6 で断ち切る。以後は無音。
+// 秒は「曲の秒」。cut のあとは、そのまま同じ数え方で時計だけが進む。フルは最後の画面から曲のページへ。
+endingFrom:199.4,
 ending:[
-  [0,'img','none'],[3,'img','city'],[16,'img','covered_hall'],[30,'img','veil_chair_night'],
-  [43,'img','mirrorY_base'],[48,'img','mirrorY_smile'],[58,'img','mirrorY_base'],
-  [64,'img','comb'],[79,'img','warm_hands'],[92,'img','reading'],[106,'img','kitchen_above'],
-  [123,'img','soot_drawing'],[138,'img','record_heart'],[152,'img','last_stitch'],[167,'img','gloves'],
-  [183,'img','mirrorY_reach'],[201,'img','veil_chair_night'],[217,'img','bedroom'],
-  [223,'img','mirrorY_base'],[233,'img','mirrorY_smile'],
-  [237,'lyric','心の闇が\n本当の私《紫》'],[244.5,'clear'],
-  [245.5,'img','ending_new'],
-  [248,'credit','DIRT AND SMOKE\n\n原作・企画・音楽　shou.5150\nビジュアル　shou.5150 × ChatGPT（ちゃこ）\nシナリオ　shou.5150 × Claude\n\n主題歌「Somniphobia」'],[262.5,'clear'],
-  [263,'img','mirrorY_empty'],
-  [264.6,'lyric','Who is still there after I fall asleep?'],[288.5,'clear'],
-  [289,'img','none']
+  [199.4,'img','city'],[206,'img','covered_hall'],[210.6,'img','gloves'],[216.6,'img','mirrorY_base'],
+  [221,'img','warm_hands'],[223.8,'img','comb'],[226.5,'img','reading'],[229,'img','kitchen_above'],[231.5,'img','last_stitch'],[234,'img','mirrorY_smile'],
+  [236.4,'img','mirrorY_smile dark'],[237,'lyric','心の闇が\n本当の私《紫》'],
+  [243.6,'cut'],[243.6,'clear'],[243.6,'img','none'],
+  [247,'img','ending_new'],
+  [251,'credit','DIRT AND SMOKE\n\n原作・企画・音楽　shou.5150\nビジュアル　shou.5150 × ChatGPT（ちゃこ）\nシナリオ　shou.5150 × Claude\n\n主題歌「Somniphobia」'],[265,'clear'],
+  [266,'img','mirrorY_empty'],
+  [268,'lyric','Who is still there after I fall asleep?'],[275.5,'clear'],
+  [276,'img','none'],[277,'end']
 ]};
