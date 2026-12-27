@@ -94,6 +94,17 @@ def eye():
         a=im('eyes')[0].convert('L'); w=265; h=561; cw=int(a.height*.8*w/h); e=a.crop((1335-cw//2,40,1335+cw//2,40+int(a.height*.8))).resize((w,h),Image.BICUBIC).point(lambda v:min(255,int(v*1.5+22)))
         p=im('pv_phone')[0].convert('L').crop((700,139,965,700)); IM['e']=(e,p.point(lambda v:255 if v>225 else 0).filter(ImageFilter.GaussianBlur(1.2)))
     return IM['e']
+def watching(t):                   # スマホの中で、このPVが流れている。その中でも誰かがスマホで観ている。いちばん奥の目が、一段ずつ近づく
+    w,h=530,1122
+    if 'w0' not in IM: IM['w0']=im('pv_phone')[0].crop((610,0,1054,941)).resize((w,h),Image.LANCZOS); IM['w0'].paste((9,9,9),(int(86/444*w),int(134/941*h),int(360/444*w),int(707/941*h)),IM['w0'].convert('L').crop((int(86/444*w),int(134/941*h),int(360/444*w),int(707/941*h))).point(lambda v:255 if v>150 else 0)); IM['w1']=eye()[0].convert('RGB').resize((w,h),Image.BICUBIC)
+    x0,y0,x1,y1=int(90/444*w),int(139/941*h),int(355/444*w),int(700/941*h); near=5-sum(t>=q for q in (14.1,14.55,15.0,15.45)); a=None
+    for lv in range(5,0,-1):       # 奥から手前へ
+        if lv>near: continue
+        a2=IM['w1'].copy() if lv==near else IM['w0'].copy()
+        if lv<near: a2.paste(a.resize((x1-x0,y1-y0),Image.LANCZOS),(x0,y0),eye()[1].resize((x1-x0,y1-y0)))
+        d=ImageDraw.Draw(a2,'RGBA'); d.rectangle((0,h-150,w,h),fill=(0,0,0,120)); d.rounded_rectangle((36,h-72,w-36,h-66),3,fill=(255,255,255,70)); p=36+(w-72)*t/DUR; d.rounded_rectangle((36,h-72,p,h-66),3,fill=(240,240,240,255)); d.ellipse((p-9,h-78,p+9,h-60),fill=(245,245,245,255))
+        d.text((38,h-112),f'0:{int(t):02d}',font=font(34),fill=(240,240,240,255),anchor='lm'); d.text((w-38,h-112),'4:50',font=font(34),fill=(200,200,200,255),anchor='rm'); a=a2
+    return np.asarray(a,np.float32)
 def breathe(f,b,t):                # 布団の中の誰かが、息をしている
     k=W/(b[2]-b[0]); cx,cy=(1130-b[0])*k,(560-b[1])*k; d=6*k*(.5+.5*math.sin((t-258)*1.9)); g=np.exp(-((xx-cx)/(300*k))**2-((yy-cy)/(130*k))**2)*d
     y=np.clip(yy+g,0,H-1.01); i=y.astype(np.int32); q=(y-i)[...,None]; j=xx.astype(np.int32); return f[i,j]*(1-q)+f[i+1,j]*q
@@ -110,9 +121,9 @@ def shot(t):
     if n=='eyes' and a>140: f,b=crop(n,(.3,.4,1.15+.1*u+.035*max(0,math.sin(k*2*math.pi/.74))**6),t)
     if n=='pv_washroom': f=paste_src(f,b,girl(),(985,150,1255,480),.86*ss(49.2,55.5,t)*(1-ss(58.9,59.5,t)))
     if n=='pv_phone':
-        on=ss(13.6,13.75,t)*(1-ss(16.2,16.3,t)) if t<20 else 0
+        if t>220 or t>=13.12: k=W/(b[2]-b[0]); q=[int(v) for v in ((694-b[0])*k,(132-b[1])*k,(972-b[0])*k,(712-b[1])*k)]; g=f[max(0,q[1]):q[3],max(0,q[0]):q[2]]; g[(g>95).all(2)&~((np.arange(g.shape[1])[None]<9*k)|(np.arange(g.shape[1])[None]>g.shape[1]-6*k))]=9      # 画面の白が縁に残らないように
+        if 13.0<=t<16.67: f=paste_rgb(f,b,watching(t),eye()[1],(700,139,965,700),ss(13.0,13.12,t))
         if t>220: f=paste_rgb(f,b,gallery(t),eye()[1],(700,139,965,700),1)
-        if on>0: f=paste_src(f,b,eye(),(700,139,965,700),on)
         f=f*(.93+.07*math.sin(t*31)*math.sin(t*7))
     if n=='pv_fridge': f=f*(.94+.06*math.sin(t*47)*math.sin(t*5.3))
     if n=='pv_self_train': f=f*(1-.55*(math.sin(t*13)*math.sin(t*3.1)>.86))
