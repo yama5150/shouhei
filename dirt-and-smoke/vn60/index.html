@@ -262,7 +262,7 @@ const TRACK={lullaby:{src:'../assets/audio/dirt_and_smoke_unplugged.mp3',vol:.8,
              obscure_far:{src:'../assets/audio/obscure.mp3',vol:.22,loop:true,far:true},
              title:{src:'../assets/audio/dirt_and_smoke_unplugged.mp3',vol:.55,loopEnd:40},
              theme:{src:'../assets/audio/somniphobia.mp3',vol:.9},
-             theme_end:{src:'../assets/audio/somniphobia_ending.mp3',vol:.9},   // 終章専用。曲の 199.4 秒から「目を覚ます」まで。最後はバンドが響いて消える（works/ending_mix.py の E）
+             theme_end:{src:'../assets/audio/somniphobia_ending.mp3',vol:.9},   // 終章専用。曲の 199.4 秒から最後までを切り出したもの
              waltz:{src:'../assets/audio/music_box_last_waltz.mp3',vol:.6,loop:true},     // 髪梳きの朝・姉との日常
              slows:{src:'../assets/audio/music_box_slows.mp3',vol:.7,loop:true},          // 墓地（壊れたオルゴール）
              wind_city:{src:'../assets/audio/victorian_wind.m4a',vol:.6,loop:true},       // 灰の街・夜の外
@@ -433,7 +433,7 @@ async function toBeContinued(){
   if(!AUTO){ await tapPromise(); location.reload(); }
 }
 
-/* ---------- 終章：主題歌の途中から始め、響かせて終わる。秒は曲の秒。cut のあとは時計だけが進む ---------- */
+/* ---------- 終章：主題歌の途中から始め、曲の最後まで流す。秒は曲の秒。cut のあとは時計だけが進む ---------- */
 async function endingSeq(C){
   const my=runId; locked=true; hint.classList.remove('on'); clearText(); layout('center');
   const cues=(C.ending||[]).slice().sort((a,b)=>a[0]-b[0]);
@@ -447,10 +447,10 @@ async function endingSeq(C){
       if(my!==runId){ clearInterval(iv); res(); return; }
       const tt=now();
       while(i<cues.length&&tt>=cues[i][0]){ const [,k,v]=cues[i++];
-        if(k==='img') setImg(...v.split(' '));
+        if(k==='img'){ $('bg').style.transition=$('bg').style.transform=''; setImg(...v.split(' ')); }
         if(k==='lyric'||k==='credit'){ clearText(); typeLine(v); }
         if(k==='snap'){ setImg(v); imA.style.transition=imB.style.transition='opacity .12s'; const z=$('bg').style; z.transition='transform 15s linear'; z.transform='scale(1.14)'; }
-        if(k==='cut'){ cutAt=tt; cutPc=performance.now(); bgm('cut'); $('bg').style.transition=$('bg').style.transform=''; }
+        if(k==='cut'){ cutAt=tt; cutPc=performance.now(); bgm('cut'); }
         if(k==='dim'){ imA.style.transition=imB.style.transition='opacity '+v+'s ease-in'; setImg('none'); }
         if(k==='end') over=true;
         if(k==='clear') clearText(); }
