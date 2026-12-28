@@ -249,7 +249,7 @@
 
 @ending
 `,
-// 主題歌「Somniphobia」は 3:19（灰色の風が）から「目を覚ます」まで。終章専用の音源 theme_end で、最後はバンドが「ダン」と入り、4秒ほどで響きながら消える（次の歌が始まる前まで）。以後は無音。
+// 主題歌「Somniphobia」は 3:19（灰色の風が）から「目を覚ます」まで。終章専用の音源 theme_end で、最後はバンドが「ダン」と入り、12秒ほど響いて遠ざかる（4:24 からの歌は抜いた伴奏だけ）。以後は無音。
 // 秒は「曲の秒」。cut のあとは、そのまま同じ数え方で時計だけが進む。フルは最後の画面から曲のページへ。
 endingFrom:199.4,
 ending:[
@@ -257,9 +257,9 @@ ending:[
   [221,'img','warm_hands'],[223.8,'img','comb'],[226.5,'img','reading'],[229,'img','kitchen_above'],[231.5,'img','last_stitch'],[234,'img','mirrorY_smile'],
   [236.4,'img','mirrorY_smile dark'],[237,'lyric','心の闇が\n本当の私《紫》'],[243.6,'clear'],[243.6,'img','none'],
   [246.0,'lyric','灰と煙の中で'],[251.2,'clear'],[251.3,'img','ending_new'],[251.9,'lyric','新しい私が'],[257.2,'clear'],[257.3,'img','none'],
-  [258.2,'snap','eyes'],[260.5,'dim','3.9'],[264.7,'cut'],
-  [266.5,'credit','DIRT AND SMOKE\n\n原作・企画・音楽　shou.5150\nビジュアル　shou.5150 × ChatGPT（ちゃこ）\nシナリオ　shou.5150 × Claude\n\n主題歌「Somniphobia」'],[280.5,'clear'],
-  [281,'img','mirrorY_empty dark'],
-  [283,'lyric','Who is still there after I fall asleep?'],[290.5,'clear'],
-  [291,'img','none'],[292,'end']
+  [258.2,'snap','eyes'],[266.4,'dim','6.2'],[273,'cut'],
+  [275,'credit','DIRT AND SMOKE\n\n原作・企画・音楽　shou.5150\nビジュアル　shou.5150 × ChatGPT（ちゃこ）\nシナリオ　shou.5150 × Claude\n\n主題歌「Somniphobia」'],[289,'clear'],
+  [289.5,'img','mirrorY_empty dark'],
+  [291.5,'lyric','Who is still there after I fall asleep?'],[299,'clear'],
+  [299.5,'img','none'],[300.5,'end']
 ]};

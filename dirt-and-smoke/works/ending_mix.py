@@ -14,7 +14,7 @@ def verb(y,sec,seed):
     return np.stack(out,1).astype(np.float32)
 def fin(y,name):
     y[:int(1.2*sr)]*=np.linspace(0,1,int(1.2*sr))[:,None]; p=np.abs(y).max(); print(name,'peak %.2f'%p,'長さ %.1f'%(len(y)/sr)); y=y/max(1,p/.97); sf.write(name+'.wav',y,sr); subprocess.check_call(['ffmpeg','-v','error','-y','-i',name+'.wav','-b:a','192k',name+'.mp3'])
-    for t in np.arange(257.5,267,.5):
+    for t in np.arange(257.5,274,.5):
         k=int((t-T0)*sr); q=y[k:k+sr//2]
         if len(q): print('%.1f:%.0f'%(t,20*np.log10(np.sqrt((q**2).mean())+1e-6)),end=' ')
     print()
@@ -23,3 +23,5 @@ c=seg(x,264.4); c*=ramp(len(c),260.45,264.35,1.6); fin(np.vstack([c,np.zeros((sr
 # D：バンドは入らない。伴奏が先に引いて、歌声だけが残り、部屋に響いて消える
 E=260.75; iv=seg(i,E)*ramp(int(E*sr)-int(T0*sr),258.6,259.75); vv=seg(v,E); vv*=ramp(len(vv),260.5,260.74)
 t=T0+np.arange(len(vv))/sr; send=np.clip((t-257.9)/1.2,0,1)[:,None]*vv; w=verb(send,4.2,1)*.62; d=np.zeros_like(w); d[:len(vv)]=iv+vv; d+=w; d=d[:int((266.2-T0)*sr)]; d*=ramp(len(d),264.6,266.1); fin(d,'ending_D')
+# E（採用）：C を長く。4:24 から次の歌が始まるので、そこから先は歌を抜いた伴奏だけ。和音2つぶん鳴らし、残り2つぶんでゆっくり消える
+T1=272.8; e1,e2=seg(x,T1),seg(i,T1); m=1-np.clip((T0+np.arange(len(e1))/sr-263.9)/.4,0,1)[:,None]; e=e1*m+e2*(1-m); e*=ramp(len(e),266.2,272.7,1.5); fin(np.vstack([e,np.zeros((sr,2),np.float32)]),'ending_E')
