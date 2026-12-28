@@ -49,3 +49,8 @@ python3 .claude/skills/shouhei-release/scripts/extract_asset.py --ref HEAD imgSe
 v2 は「根本的に何か足らない」となり、ちゃこ(ChatGPT)の見立て「エルザの視線の先に誰がいるのか」を採用。
 流れは **探す→決意→抗う→逢いに行く**。前半は寒色と雨、サビの頭で初めて紅を出す。揺れ・グリッチ・SD は使わない。
 Bメロ〜サビ1(0:47〜1:40)だけを書き出す。良ければフル尺へ広げる。
+
+## v3 フル尺(`pv_a.py`)
+
+試作Aをフル尺へ広げたもの。ちゃこの新素材5枚(`pv_crystal_rose` `pv_glass_between` `pv_memory_echo` `pv_petals_gaze` `pv_red_blue_worlds`)を `WORK/img/` に置いて使う。
+ガラス越しの2人は一番強い絵なので、ラスサビ「手をとって もう一度」まで見せない。
