@@ -43,3 +43,9 @@ python3 .claude/skills/shouhei-release/scripts/extract_asset.py --ref HEAD imgSe
 `mvStreet.jpg`(雨の街・横長) / `mvFace.jpg`(顔の寄り・横長) / `mvHand.jpg`(手を伸ばす・縦長) /
 `mvRose.jpg`(大聖堂のステージと薔薇・縦長) / `mvStage.jpg`(ギターを弾いて歌うエルザ・横長)。
 横長の絵は `fx`(左右のどこを中心にするか)で縦に切り出す。
+
+## 試作A「もう一度、逢いに行く」(`proto_a.py`)
+
+v2 は「根本的に何か足らない」となり、ちゃこ(ChatGPT)の見立て「エルザの視線の先に誰がいるのか」を採用。
+流れは **探す→決意→抗う→逢いに行く**。前半は寒色と雨、サビの頭で初めて紅を出す。揺れ・グリッチ・SD は使わない。
+Bメロ〜サビ1(0:47〜1:40)だけを書き出す。良ければフル尺へ広げる。
