@@ -862,10 +862,10 @@ function openSettings(from){ setState('settings'); game.settingsFrom = from; }
 function menuItems(){
   if(game.state==='title'){
     const a = [];
-    if(save.cont) a.push({ label:'つづきから(STAGE ' + (save.cont.stage+1) + ')', act:()=>startGame(save.cont) });
+    // つづきから・はじめから は どちらも キャラせんたく → 「スタート!」で すぐ はじまる
     const openChara = then=>()=>{ setState('chara'); game.charaThen = then; game.menuSel = 0; game.charaPick = save.chara; };
-    a.push({ label:'はじめから', act:openChara('start') });
-    a.push({ label:'キャラ:' + CHARAS[save.chara].name, act:openChara('title') });
+    if(save.cont) a.push({ label:'つづきから(STAGE ' + (save.cont.stage+1) + ')', act:openChara('cont') });
+    a.push({ label:'はじめから', act:openChara('new') });
     if(save.unlocked > 0) a.push({ label:'ステージせんたく', act:()=>{
       setState('select'); game.menuSel = Math.min(save.unlocked, STAGES.length-1); } });
     a.push({ label:'せってい', act:()=>openSettings('title') });
@@ -882,7 +882,7 @@ function menuItems(){
     // はじめから → そのままスタート / タイトルの「キャラ」 → えらんで タイトルにもどる
     const decide = ()=>{
       save.chara = game.charaPick || 'rize'; writeSave(); SFX.power();
-      if(game.charaThen==='title'){ setState('title'); resetGame(); } else startGame(null);
+      startGame(game.charaThen==='cont' && save.cont ? save.cont : null);
     };
     const tapCard = c=>()=>{ if(game.charaPick===c) decide(); else game.charaPick = c; };
     return [ ...CHARA_ORDER.map(c=>({ label:CHARAS[c].name, act:tapCard(c) })),
@@ -2757,7 +2757,7 @@ function drawCharaSelect(){
   }
   ctx.globalAlpha = 1;
   bigText('キャラせんたく', 50, 34, '#ffd54f');
-  bigText('カードを タップで えらんで、もういちど タップか「けってい」で スタート', 76, 13, 'rgba(255,255,255,.85)');
+  bigText('カードを タップで えらんで「スタート!」で はじまるよ(カードを もう1回タップでもOK)', 76, 13, 'rgba(255,255,255,.85)');
 
   const items = menuItems();
   menuButtons = [];
@@ -2834,7 +2834,7 @@ function drawCharaSelect(){
   drawMenuButton(bx1, by, bw1, bh, 'もどる', false);
   const pulse = 1 + 0.04*Math.sin(T*0.15);
   ctx.save(); ctx.translate(bx2 + bw2/2, by + bh/2); ctx.scale(pulse, pulse); ctx.translate(-(bx2 + bw2/2), -(by + bh/2));
-  drawMenuButton(bx2, by, bw2, bh, pc.name + 'で けってい!', true);
+  drawMenuButton(bx2, by, bw2, bh, pc.name + 'で スタート!', true);
   ctx.restore();
 }
 
