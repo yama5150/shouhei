@@ -111,7 +111,7 @@ def pieces():                      # キービジュアルを、破れた紙片�
         n=lambda z,k:np.asarray(Image.fromarray((np.random.default_rng(k).random((h//z+2,W//z+2))*255).astype(np.uint8)).resize((W,h),Image.BICUBIC),np.float32)/255-.5
         y,x=np.mgrid[0:h,0:W].astype(np.float32); x=x+n(90,1)*130+n(14,2)*26; y=y+n(90,3)*130+n(14,4)*26; D=np.stack([(x-u)**2+(y-v)**2 for u,v in sd]); lab=D.argmin(0); out=[]
         for k,(u,v) in enumerate(sd):
-            if v<430: continue
+            if v<IM.get('pmin',430): continue
             m=Image.fromarray(((lab==k)*255).astype(np.uint8)); b=m.getbbox(); b=(max(0,b[0]-6),max(0,b[1]-6),min(W,b[2]+6),min(h,b[3]+6)); m=m.crop(b); q=m.filter(ImageFilter.MinFilter(9)); rim=np.asarray(m,np.float32)-np.asarray(q,np.float32)
             c0=np.asarray(a.crop(b),np.float32); al=np.asarray(m.filter(ImageFilter.GaussianBlur(.8))); cl=Image.fromarray(np.dstack([c0,np.asarray(m.filter(ImageFilter.MaxFilter(3)))]).astype(np.uint8),'RGBA'); c=c0; e=rim[...,None]/255*.5; c=c*(1-e)+np.array((196,180,158),np.float32)*e; out.append((v+260*(1-min(1,math.hypot(u-960,(v-1230)*.9)/520))*-1.6,b,Image.fromarray(np.dstack([c,al]).astype(np.uint8),'RGBA'),g.random(4),cl))
         out.sort(key=lambda p:-p[0]); IM['pc']=out
