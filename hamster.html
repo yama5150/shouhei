@@ -759,7 +759,11 @@ const CHARAS = {
   manju: { name:'まんじゅう', color:'#8b5a2b', note:['頭にタオルの もちもちハムスター', 'HP+1・ぷかぷか6回・もちもちジャンプ'],
            speed:3.2, jump:-10.2, puffs:6, hp:1,
            theme:['#d7a86e', '#4e2c10'], stats:{ 'たいりょく':4, 'ジャンプ':4, 'ぷかぷか':5, 'はやさ':3 } },
+  jaga:  { name:'じゃが',     color:'#f2c46a', note:['頭にバターの じゃがいもハムスター', 'はやさバツグン・ぷかぷか3回'],
+           speed:3.8, jump:-9.5, puffs:3, hp:0,
+           theme:['#f6cf6b', '#7a4a14'], stats:{ 'たいりょく':3, 'ジャンプ':3, 'ぷかぷか':2, 'はやさ':5 } },
 };
+const CHARA_ORDER = ['rize', 'manju', 'jaga'];
 const CH = ()=> CHARAS[(player && player.chara) || 'rize'] || CHARAS.rize;
 const maxPuffs = ()=> CH().puffs; // ★ たね何こで もらえるか
 function loadSave(){
@@ -881,7 +885,7 @@ function menuItems(){
       if(game.charaThen==='title'){ setState('title'); resetGame(); } else startGame(null);
     };
     const tapCard = c=>()=>{ if(game.charaPick===c) decide(); else game.charaPick = c; };
-    return [ { label:'リゼ丸', act:tapCard('rize') }, { label:'まんじゅう', act:tapCard('manju') },
+    return [ ...CHARA_ORDER.map(c=>({ label:CHARAS[c].name, act:tapCard(c) })),
              { label:'けってい', act:decide }, { label:'もどる', act:()=>setState('title') } ];
   }
   if(game.state==='settings') return [
@@ -942,10 +946,12 @@ addEventListener('keydown', e=>{
   if(game.state==='chara'){
     const items = menuItems();
     if(['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){
-      e.preventDefault(); game.charaPick = game.charaPick==='manju' ? 'rize' : 'manju'; SFX.seed();
+      e.preventDefault();
+      const d = (e.code==='ArrowLeft' || e.code==='KeyA') ? -1 : 1, n = CHARA_ORDER.length;
+      game.charaPick = CHARA_ORDER[(CHARA_ORDER.indexOf(game.charaPick) + d + n) % n]; SFX.seed();
     } else if(e.code==='Space' || e.code==='Enter' || e.code==='KeyZ'){
-      e.preventDefault(); if(!e.repeat){ audio(); unlockAudio(); items[2].act(); }
-    } else if(e.code==='Escape' || e.code==='Backspace') items[3].act();
+      e.preventDefault(); if(!e.repeat){ audio(); unlockAudio(); items[items.length-2].act(); }
+    } else if(e.code==='Escape' || e.code==='Backspace') items[items.length-1].act();
     return;
   }
   const items = menuItems(); if(!items.length) return;
@@ -2024,6 +2030,98 @@ function drawManju(p, ab){
   }
 }
 
+// ---------- ハムスター「じゃが」(頭にバター) ----------
+function drawJaga(p, ab){
+  const D2 = '#7a4a14';
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // 耳
+  for(const ex of [-11, 12]){
+    ctx.fillStyle = '#e8b04f'; ctx.strokeStyle = D2; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ex, -17, 5.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f3c4a4'; ctx.beginPath(); ctx.arc(ex, -17, 2.5, 0, Math.PI*2); ctx.fill();
+  }
+  // からだ(じゃがいも色)
+  const g = ctx.createLinearGradient(0, -22, 0, 22);
+  g.addColorStop(0, '#f4c86c'); g.addColorStop(1, '#df9f42');
+  const bodyPath = ()=>{
+    ctx.beginPath();
+    ctx.moveTo(0, -21);
+    ctx.bezierCurveTo(14, -21, 20, -10, 20, 4);
+    ctx.bezierCurveTo(20, 16, 13, 21, 0, 21);
+    ctx.bezierCurveTo(-13, 21, -20, 16, -20, 4);
+    ctx.bezierCurveTo(-20, -10, -14, -21, 0, -21);
+    ctx.closePath();
+  };
+  ctx.fillStyle = g; bodyPath(); ctx.fill();
+  // 明るい おなか と かお
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = '#f9e9a4';
+  ctx.beginPath(); ctx.ellipse(6, 6, 13, 16, 0, 0, Math.PI*2); ctx.fill();
+  // 頭の 茶色い もよう
+  ctx.fillStyle = '#c2812f';
+  ctx.beginPath(); ctx.ellipse(-7, -17, 9, 5, -0.35, 0, Math.PI*2); ctx.fill();
+  // せなかの じゃがいもの 点々
+  ctx.fillStyle = 'rgba(176,110,38,.75)';
+  for(const [sx, sy, r] of [[-15,-3,2.2],[-13,4,2.8],[-16,11,2.2],[-11,14,1.8]]){
+    ctx.beginPath(); ctx.ellipse(sx, sy, r, r*1.2, 0, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+  ctx.strokeStyle = D2; ctx.lineWidth = 2.2; bodyPath(); ctx.stroke();
+  // ほおばると ほっぺが ぷっくり
+  if(p.mouthful){
+    ctx.fillStyle = '#f6d98a'; ctx.strokeStyle = D2; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(-14, 7, 8, 7, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-14, 7, 8, 7, 0, Math.PI*0.6, Math.PI*1.5); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(19, 7, 8, 7, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(19, 7, 8, 7, 0, -Math.PI*0.5, Math.PI*0.4); ctx.stroke();
+  }
+  // 目(茶色の まる目に 光ふたつ)
+  ctx.fillStyle = '#5a3412';
+  ctx.beginPath(); ctx.arc(-3, -2, 3.3, 0, Math.PI*2); ctx.arc(10, -2, 3.3, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(-2, -3.3, 1.2, 0, Math.PI*2); ctx.arc(11, -3.3, 1.2, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-4, -0.6, 0.6, 0, Math.PI*2); ctx.arc(9, -0.6, 0.6, 0, Math.PI*2); ctx.fill();
+  // 口
+  if(p.sucking){
+    ctx.fillStyle = '#5a2a10'; ctx.beginPath(); ctx.ellipse(4, 6, 4.5, 5.5, 0, 0, Math.PI*2); ctx.fill();
+  } else { // 「:3」
+    ctx.strokeStyle = D2; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(2, 4, 2, 0, Math.PI); ctx.arc(6, 4, 2, 0, Math.PI); ctx.stroke();
+  }
+  // 小さな 刀(おなかの前で ななめに もつ)
+  ctx.strokeStyle = '#cfd8dc'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(3, 15); ctx.lineTo(-17, 26); ctx.stroke();
+  ctx.fillStyle = '#e0b04a'; ctx.beginPath(); ctx.ellipse(4, 14.4, 2.8, 1.6, -0.5, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#2e7d32'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(5, 13.6); ctx.lineTo(11, 10); ctx.stroke();
+  ctx.fillStyle = '#f2c46a';
+  ctx.beginPath(); ctx.arc(8, 12, 2.6, 0, Math.PI*2); ctx.fill();
+  // 足
+  ctx.fillStyle = '#c98a3a';
+  const step = Math.sin(p.anim*2)*3 * (Math.abs(p.vx)>0.5?1:0);
+  ctx.beginPath(); ctx.ellipse(-7+step, 20, 5, 3, 0, 0, Math.PI*2); ctx.ellipse(8-step, 20, 5, 3, 0, 0, Math.PI*2); ctx.fill();
+  // 頭の バター(能力をコピーすると その色に そまる)
+  ctx.save(); ctx.translate(3, -23 + Math.sin(p.anim*1.6)*0.4);
+  ctx.fillStyle = ab ? ab.color : '#fff3b0'; ctx.strokeStyle = ab ? 'rgba(0,0,0,.3)' : '#e2c25a'; ctx.lineWidth = 1.4;
+  rounded(-8, -4, 16, 8, 3); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-3, 4.5, 2, 2.6, 0, 0, Math.PI*2); ctx.fill(); // とけて たれる
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(-5, -2.5, 6, 1.8);
+  ctx.restore();
+  // 能力ごとの かざり
+  if(p.ability==='fire'){
+    const fl = Math.sin(game.frame*0.5)*2;
+    ctx.fillStyle = '#ffeb3b';
+    ctx.beginPath(); ctx.moveTo(5, -28); ctx.quadraticCurveTo(13, -34-fl, 9, -42-fl); ctx.quadraticCurveTo(2, -35, 5, -28); ctx.fill();
+  } else if(p.ability==='spark'){
+    const tw = 0.6 + 0.4*Math.abs(Math.sin(game.frame*0.3));
+    ctx.fillStyle = '#fff';
+    drawStarPath(15, -31, 4.5*tw); ctx.fill(); drawStarPath(-9, -32, 3*(1.6-tw)); ctx.fill();
+  } else if(p.ability==='ice'){
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-5, -31, 2.2, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(13, -30, 1.8, 0, Math.PI*2); ctx.fill();
+  }
+}
+
 // ---------- ハムスター「リゼ丸」(緑のリーゼント) ----------  
 function drawPlayer(){  
   const p = player;  
@@ -2038,6 +2136,7 @@ function drawPlayer(){
   ctx.scale(p.dir*sx, sy);  
   
   if(p.chara==='manju') drawManju(p, ab);
+  else if(p.chara==='jaga') drawJaga(p, ab);
   else {
   // しっぽ(小さくモフッと)  
   ctx.fillStyle = '#9ccc65';  
@@ -2445,7 +2544,7 @@ function drawHUD(){
   const mx = bx + bw*prog; // リゼ丸のしるし
   ctx.fillStyle = CH().color; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(mx, by+5, 8, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = p.chara==='manju' ? '#b3e5fc' : '#7cb342'; ctx.beginPath(); ctx.moveTo(mx-6, by); ctx.quadraticCurveTo(mx+2, by-11, mx+11, by-3); ctx.quadraticCurveTo(mx+3, by-4, mx-6, by); ctx.fill();
+  ctx.fillStyle = p.chara==='manju' ? '#b3e5fc' : p.chara==='jaga' ? '#fff3b0' : '#7cb342'; ctx.beginPath(); ctx.moveTo(mx-6, by); ctx.quadraticCurveTo(mx+2, by-11, mx+11, by-3); ctx.quadraticCurveTo(mx+3, by-4, mx-6, by); ctx.fill();
   ctx.fillStyle = '#ffa726';
   ctx.beginPath(); ctx.arc(mx-4, by+7, 2, 0, Math.PI*2); ctx.arc(mx+4, by+7, 2, 0, Math.PI*2); ctx.fill();
   hudText('STAGE ' + (game.stage+1) + '/' + STAGES.length + ' ' + STAGES[Math.min(game.stage,STAGES.length-1)].name,
@@ -2662,9 +2761,9 @@ function drawCharaSelect(){
 
   const items = menuItems();
   menuButtons = [];
-  ['rize', 'manju'].forEach((c, i)=>{
+  CHARA_ORDER.forEach((c, i)=>{
     const ch = CHARAS[c], sel = pick===c;
-    const cw = 330, chh = 352, x = W/2 - 345 + i*360, y = 90;
+    const cw = 270, chh = 352, x = W/2 - 425 + i*290, y = 90;
     menuButtons.push({ x, y, w:cw, h:chh, act:items[i].act });
     ctx.save();
     // えらんでないほうは 少し小さく うすく
@@ -2695,10 +2794,10 @@ function drawCharaSelect(){
     ctx.fillStyle = 'rgba(255,255,255,.18)';
     ctx.beginPath(); ctx.ellipse(x + cw/2, y + 186, 70, 12, 0, 0, Math.PI*2); ctx.fill();
     const hop = sel ? Math.abs(Math.sin(T*0.09))*18 : Math.abs(Math.sin(T*0.04 + i))*4;
-    drawMogAt(x + cw/2, y + 128 - hop, sel ? 3.2 : 2.8, sel && Math.floor(T/55)%3===0, c);
+    drawMogAt(x + cw/2, y + 128 - hop, sel ? 3.0 : 2.6, sel && Math.floor(T/55)%3===0, c);
 
     // 名前のリボン
-    const rw = 200, rx = x + cw/2 - rw/2, ry = y + 204;
+    const rw = 170, rx = x + cw/2 - rw/2, ry = y + 204;
     ctx.fillStyle = sel ? '#ffb300' : 'rgba(255,255,255,.22)';
     ctx.beginPath();
     ctx.moveTo(rx - 14, ry); ctx.lineTo(rx + rw + 14, ry); ctx.lineTo(rx + rw + 4, ry + 19); ctx.lineTo(rx + rw + 14, ry + 38);
@@ -2715,12 +2814,12 @@ function drawCharaSelect(){
     names.forEach((nm, r)=>{
       const sy = y + 276 + r*18;
       ctx.textAlign = 'right'; ctx.font = 'bold 12px '+FONT; ctx.fillStyle = 'rgba(255,255,255,.9)';
-      ctx.fillText(nm, x + 112, sy + 4);
+      ctx.fillText(nm, x + 92, sy + 4);
       for(let q=0;q<5;q++){
         const on = q < ch.stats[nm];
         const better = on && q >= CHARAS.rize.stats[nm]; // リゼ丸より つよいところ
         ctx.fillStyle = on ? (better ? '#ff8a65' : '#ffd54f') : 'rgba(0,0,0,.35)';
-        rounded(x + 124 + q*30, sy - 5, 24, 10, 5); ctx.fill();
+        rounded(x + 102 + q*30, sy - 5, 24, 10, 5); ctx.fill();
       }
     });
     ctx.restore();
@@ -2730,8 +2829,8 @@ function drawCharaSelect(){
   const by = H - 74, bh = 46;
   const bw1 = 170, bx1 = W/2 - 210;
   const bw2 = 250, bx2 = W/2 - 26;
-  menuButtons.push({ x:bx2, y:by, w:bw2, h:bh, act:items[2].act });
-  menuButtons.push({ x:bx1, y:by, w:bw1, h:bh, act:items[3].act });
+  menuButtons.push({ x:bx2, y:by, w:bw2, h:bh, act:items[items.length-2].act });
+  menuButtons.push({ x:bx1, y:by, w:bw1, h:bh, act:items[items.length-1].act });
   drawMenuButton(bx1, by, bw1, bh, 'もどる', false);
   const pulse = 1 + 0.04*Math.sin(T*0.15);
   ctx.save(); ctx.translate(bx2 + bw2/2, by + bh/2); ctx.scale(pulse, pulse); ctx.translate(-(bx2 + bw2/2), -(by + bh/2));
