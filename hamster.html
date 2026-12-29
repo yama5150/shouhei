@@ -754,9 +754,11 @@ const SEED_STAR = 30;
 // あそべるキャラ
 const CHARAS = {
   rize:  { name:'リゼ丸',     color:'#aed572', note:['みどりのリーゼントの ハムスター', 'バランスがいい'],
-           speed:3.2, jump:-9.5, puffs:4, hp:0 },
+           speed:3.2, jump:-9.5, puffs:4, hp:0,
+           theme:['#9ccc65', '#33691e'], stats:{ 'たいりょく':3, 'ジャンプ':3, 'ぷかぷか':3, 'はやさ':3 } },
   manju: { name:'まんじゅう', color:'#8b5a2b', note:['頭にタオルの もちもちハムスター', 'HP+1・ぷかぷか6回・もちもちジャンプ'],
-           speed:3.2, jump:-10.2, puffs:6, hp:1 },
+           speed:3.2, jump:-10.2, puffs:6, hp:1,
+           theme:['#d7a86e', '#4e2c10'], stats:{ 'たいりょく':4, 'ジャンプ':4, 'ぷかぷか':5, 'はやさ':3 } },
 };
 const CH = ()=> CHARAS[(player && player.chara) || 'rize'] || CHARAS.rize;
 const maxPuffs = ()=> CH().puffs; // ★ たね何こで もらえるか
@@ -857,7 +859,7 @@ function menuItems(){
   if(game.state==='title'){
     const a = [];
     if(save.cont) a.push({ label:'つづきから(STAGE ' + (save.cont.stage+1) + ')', act:()=>startGame(save.cont) });
-    const openChara = then=>()=>{ setState('chara'); game.charaThen = then; game.menuSel = save.chara==='manju' ? 1 : 0; };
+    const openChara = then=>()=>{ setState('chara'); game.charaThen = then; game.menuSel = 0; game.charaPick = save.chara; };
     a.push({ label:'はじめから', act:openChara('start') });
     a.push({ label:'キャラ:' + CHARAS[save.chara].name, act:openChara('title') });
     if(save.unlocked > 0) a.push({ label:'ステージせんたく', act:()=>{
@@ -874,9 +876,13 @@ function menuItems(){
   }
   if(game.state==='chara'){
     // はじめから → そのままスタート / タイトルの「キャラ」 → えらんで タイトルにもどる
-    const pick = c=>()=>{ save.chara = c; writeSave(); if(game.charaThen==='title'){ setState('title'); resetGame(); } else startGame(null); };
-    return [ { label:'リゼ丸', act:pick('rize') }, { label:'まんじゅう', act:pick('manju') },
-             { label:'もどる', act:()=>setState('title') } ];
+    const decide = ()=>{
+      save.chara = game.charaPick || 'rize'; writeSave(); SFX.power();
+      if(game.charaThen==='title'){ setState('title'); resetGame(); } else startGame(null);
+    };
+    const tapCard = c=>()=>{ if(game.charaPick===c) decide(); else game.charaPick = c; };
+    return [ { label:'リゼ丸', act:tapCard('rize') }, { label:'まんじゅう', act:tapCard('manju') },
+             { label:'けってい', act:decide }, { label:'もどる', act:()=>setState('title') } ];
   }
   if(game.state==='settings') return [
     { label:'むずかしさ:' + DIFFS[save.diff].label, act:()=>{
@@ -933,6 +939,15 @@ addEventListener('keydown', e=>{
     if(game.state==='pause'){ resumeGame(); return; }
   }
   if(game.state==='next'){ if(e.code==='Space' || e.code==='Enter') skipResult(); return; }
+  if(game.state==='chara'){
+    const items = menuItems();
+    if(['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){
+      e.preventDefault(); game.charaPick = game.charaPick==='manju' ? 'rize' : 'manju'; SFX.seed();
+    } else if(e.code==='Space' || e.code==='Enter' || e.code==='KeyZ'){
+      e.preventDefault(); if(!e.repeat){ audio(); unlockAudio(); items[2].act(); }
+    } else if(e.code==='Escape' || e.code==='Backspace') items[3].act();
+    return;
+  }
   const items = menuItems(); if(!items.length) return;
   const n = items.length, grid = game.state==='select';
   let sel = Math.min(game.menuSel, n-1);
@@ -2629,34 +2644,99 @@ function drawSelect(){
 // せってい
 // キャラせんたく
 function drawCharaSelect(){
-  overlay();
   const T = performance.now()/16.67;
-  bigText('キャラせんたく', 66, 36, '#ffd54f');
-  bigText('だれで ぼうけんする?', 100, 17, '#fff');
+  const pick = game.charaPick || 'rize', pc = CHARAS[pick];
+  // うしろは えらんだキャラの色
+  const bg = ctx.createRadialGradient(W/2, H*0.45, 40, W/2, H*0.45, W*0.75);
+  bg.addColorStop(0, pc.theme[0]); bg.addColorStop(0.55, '#3b2a5c'); bg.addColorStop(1, '#1a1030');
+  ctx.globalAlpha = 0.92; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  // きらきら
+  ctx.fillStyle = 'rgba(255,255,255,.7)';
+  for(let i=0;i<26;i++){
+    const x = wrap(rnd(i)*W + Math.sin(T*0.01 + i)*20, W), y = wrap(rnd(i+30)*H - T*(0.2 + rnd(i+7)*0.4), H);
+    ctx.globalAlpha = 0.3 + 0.5*Math.abs(Math.sin(T*0.05 + i)); drawStarPath(x, y, 2 + (i%3)); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  bigText('キャラせんたく', 50, 34, '#ffd54f');
+  bigText('カードを タップで えらんで、もういちど タップか「けってい」で スタート', 76, 13, 'rgba(255,255,255,.85)');
+
   const items = menuItems();
-  if(game.menuSel >= items.length) game.menuSel = 0;
   menuButtons = [];
   ['rize', 'manju'].forEach((c, i)=>{
-    const ch = CHARAS[c], cw = 300, chh = 300, x = W/2 - 320 + i*340, y = 120;
-    const sel = game.menuSel===i;
+    const ch = CHARAS[c], sel = pick===c;
+    const cw = 330, chh = 352, x = W/2 - 345 + i*360, y = 90;
     menuButtons.push({ x, y, w:cw, h:chh, act:items[i].act });
-    ctx.save(); ctx.translate(0, sel ? -5 : 0);
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; rounded(x, y+6, cw, chh, 22); ctx.fill();
-    ctx.fillStyle = sel ? 'rgba(255,213,79,.22)' : 'rgba(255,255,255,.1)'; rounded(x, y, cw, chh, 22); ctx.fill();
-    ctx.strokeStyle = sel ? '#ffd54f' : 'rgba(255,255,255,.5)'; ctx.lineWidth = sel ? 5 : 2.5; ctx.stroke();
-    const hop = sel ? Math.abs(Math.sin(T*0.08))*14 : 0;
-    drawMogAt(x + cw/2, y + 125 - hop, 2.8, sel && Math.floor(T/60)%2===0, c);
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 26px '+FONT; ctx.fillStyle = sel ? '#ffd54f' : '#fff';
-    ctx.fillText(ch.name, x + cw/2, y + 228);
-    ctx.font = '14px '+FONT; ctx.fillStyle = '#fff';
-    ctx.fillText(ch.note[0], x + cw/2, y + 256);
-    ctx.fillStyle = '#ffcc80'; ctx.fillText(ch.note[1], x + cw/2, y + 278);
+    ctx.save();
+    // えらんでないほうは 少し小さく うすく
+    const k = sel ? 1 : 0.94;
+    ctx.translate(x + cw/2, y + chh/2 + (sel ? -4 : 6)); ctx.scale(k, k); ctx.translate(-(x + cw/2), -(y + chh/2));
+    if(!sel) ctx.globalAlpha = 0.72;
+    // カード
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; rounded(x, y+8, cw, chh, 26); ctx.fill();
+    const cg = ctx.createLinearGradient(0, y, 0, y + chh);
+    cg.addColorStop(0, ch.theme[0]); cg.addColorStop(0.5, ch.theme[1]); cg.addColorStop(1, '#1f1533');
+    ctx.fillStyle = cg; rounded(x, y, cw, chh, 26); ctx.fill();
+    ctx.save(); rounded(x, y, cw, chh, 26); ctx.clip();
+    if(sel){ // うしろで まわる 光の すじ
+      ctx.translate(x + cw/2, y + 120); ctx.rotate(T*0.006);
+      ctx.fillStyle = 'rgba(255,255,255,.14)';
+      for(let r=0;r<12;r++){ ctx.rotate(Math.PI/6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-22, -260); ctx.lineTo(22, -260); ctx.closePath(); ctx.fill(); }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    ctx.restore();
+    ctx.lineWidth = sel ? 5 : 2.5;
+    ctx.strokeStyle = sel ? '#ffd54f' : 'rgba(255,255,255,.45)';
+    rounded(x, y, cw, chh, 26); ctx.stroke();
+    if(sel){ ctx.strokeStyle = 'rgba(255,241,118,' + (0.35 + 0.3*Math.sin(T*0.12)) + ')'; ctx.lineWidth = 10; rounded(x-4, y-4, cw+8, chh+8, 30); ctx.stroke(); }
+
+    // 台と キャラ
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.beginPath(); ctx.ellipse(x + cw/2, y + 190, 78, 16, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.18)';
+    ctx.beginPath(); ctx.ellipse(x + cw/2, y + 186, 70, 12, 0, 0, Math.PI*2); ctx.fill();
+    const hop = sel ? Math.abs(Math.sin(T*0.09))*18 : Math.abs(Math.sin(T*0.04 + i))*4;
+    drawMogAt(x + cw/2, y + 128 - hop, sel ? 3.2 : 2.8, sel && Math.floor(T/55)%3===0, c);
+
+    // 名前のリボン
+    const rw = 200, rx = x + cw/2 - rw/2, ry = y + 204;
+    ctx.fillStyle = sel ? '#ffb300' : 'rgba(255,255,255,.22)';
+    ctx.beginPath();
+    ctx.moveTo(rx - 14, ry); ctx.lineTo(rx + rw + 14, ry); ctx.lineTo(rx + rw + 4, ry + 19); ctx.lineTo(rx + rw + 14, ry + 38);
+    ctx.lineTo(rx - 14, ry + 38); ctx.lineTo(rx - 4, ry + 19); ctx.closePath(); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 24px '+FONT; ctx.fillStyle = sel ? '#3e2723' : '#fff';
+    ctx.fillText(ch.name, x + cw/2, ry + 20);
+    ctx.font = '13px '+FONT; ctx.fillStyle = '#fff';
+    ctx.fillText(ch.note[0], x + cw/2, ry + 56);
+    ctx.textBaseline = 'alphabetic';
+
+    // パラメータ(5だんかい)
+    const names = Object.keys(ch.stats);
+    names.forEach((nm, r)=>{
+      const sy = y + 276 + r*18;
+      ctx.textAlign = 'right'; ctx.font = 'bold 12px '+FONT; ctx.fillStyle = 'rgba(255,255,255,.9)';
+      ctx.fillText(nm, x + 112, sy + 4);
+      for(let q=0;q<5;q++){
+        const on = q < ch.stats[nm];
+        const better = on && q >= CHARAS.rize.stats[nm]; // リゼ丸より つよいところ
+        ctx.fillStyle = on ? (better ? '#ff8a65' : '#ffd54f') : 'rgba(0,0,0,.35)';
+        rounded(x + 124 + q*30, sy - 5, 24, 10, 5); ctx.fill();
+      }
+    });
     ctx.restore();
   });
-  const bw = 220, bh = 44, bx = W/2 - bw/2, by = H - 64;
-  menuButtons.push({ x:bx, y:by, w:bw, h:bh, act:items[2].act });
-  drawMenuButton(bx, by, bw, bh, 'もどる', game.menuSel===2);
+
+  // けってい と もどる
+  const by = H - 74, bh = 46;
+  const bw1 = 170, bx1 = W/2 - 210;
+  const bw2 = 250, bx2 = W/2 - 26;
+  menuButtons.push({ x:bx2, y:by, w:bw2, h:bh, act:items[2].act });
+  menuButtons.push({ x:bx1, y:by, w:bw1, h:bh, act:items[3].act });
+  drawMenuButton(bx1, by, bw1, bh, 'もどる', false);
+  const pulse = 1 + 0.04*Math.sin(T*0.15);
+  ctx.save(); ctx.translate(bx2 + bw2/2, by + bh/2); ctx.scale(pulse, pulse); ctx.translate(-(bx2 + bw2/2), -(by + bh/2));
+  drawMenuButton(bx2, by, bw2, bh, pc.name + 'で けってい!', true);
+  ctx.restore();
 }
 
 function drawSettings(){
