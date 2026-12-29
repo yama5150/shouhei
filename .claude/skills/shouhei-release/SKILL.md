@@ -146,6 +146,9 @@ python3 -m venv /tmp/qv && /tmp/qv/bin/pip -q install "qrcode[pil]" opencv-pytho
     作業ブランチのコミットには Vercel の「Deployment has completed」が付くのに、`main` のマージコミットには何も付かない
     (`gh api repos/yama5150/shouhei/commits/<sha>/status` で statuses が 0 件)。Vercel 側は正常(ステータスページも緑)。
     → 中身のある変更をもう1つ PR にしてマージすれば、そのときに `main` の最新がまとめて出る。空のコミットは使わない
+12. **試し用ページの更新が失敗すると、同じ URL に前の版が出続ける(2026-12-28)。** 翔平は古い版を見て「直ってない」と感じる。
+    → URL を渡す前に、そのコミットの状態が `success` になったことを必ず確かめる(`gh api repos/yama5150/shouhei/commits/<sha>/status`)。
+    `pending` のまま「数分後に見て」と渡さない
 10. **CRC のマージは時間がかかる。** 41MB のファイルの差分なので、GitHub の API が詰まりやすい
 
 ## 他の作業との関係
